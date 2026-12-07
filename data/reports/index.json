@@ -1,7 +1,13 @@
 {
-  "latestDate": "2026-12-04",
-  "generatedAt": "2026-12-04T15:11:44.072Z",
+  "latestDate": "2026-12-07",
+  "generatedAt": "2026-12-07T14:37:32.570Z",
   "reports": [
+    {
+      "date": "2026-12-07",
+      "title": "台股盤後籌碼儀表板 2026-12-07",
+      "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-07.xlsx",
+      "jsonFile": "2026-12-07.json"
+    },
     {
       "date": "2026-12-04",
       "title": "台股盤後籌碼儀表板 2026-12-04",
