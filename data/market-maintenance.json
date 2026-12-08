@@ -4,8 +4,8 @@
   "endpoint": "https://www.twse.com.tw/rwd/zh/marginTrading/BFIJ3U_TREND",
   "availableFrom": "2026-08-03",
   "scope": "上市＋上櫃｜融資＋融券",
-  "checkedThrough": "2026-12-07",
-  "checkedAt": "2026-12-07T14:37:32.238749+00:00",
+  "checkedThrough": "2026-12-08",
+  "checkedAt": "2026-12-08T14:32:51.634548+00:00",
   "observations": [
     {
       "date": "2026-08-03",
@@ -350,6 +350,10 @@
     {
       "date": "2026-12-07",
       "ratePct": 171.21
+    },
+    {
+      "date": "2026-12-08",
+      "ratePct": 172.8
     }
   ]
 }
