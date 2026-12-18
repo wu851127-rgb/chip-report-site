@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
     <link rel="stylesheet" href="./styles.css?v=20261026-market-maintenance" />
+    <link rel="stylesheet" href="./taiex.css?v=1" />
   </head>
   <body>
     <div class="shell">
@@ -72,6 +73,7 @@
         <section id="dashboardView" class="view is-active">
           <section id="marketPulse" class="market-pulse" hidden aria-label="Market Pulse 決策列"></section>
           <aside id="decisionFocus" class="decision-focus" hidden aria-label="當日決策焦點"></aside>
+          <section id="taiex" class="tx" aria-label="加權指數日線" hidden></section>
           <section id="trendStripPanel" class="trend-strip-panel" hidden aria-label="短線結構追蹤"></section>
           <article id="strategyPanel" class="strategy-panel" hidden>
             <div class="strategy-top">
@@ -149,6 +151,6 @@
       <p class="trend-tooltip-reading"></p>
     </aside>
 
-    <script type="module" src="./app.js?v=20261026-market-maintenance"></script>
+    <script type="module" src="./app.js?v=20261218-taiex"></script>
   </body>
 </html>

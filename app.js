@@ -11,6 +11,7 @@ const state = {
   retailPosition: null,
   marketMaintenance: null,
   failedDate: null,
+  dailyChart: null,
 };
 
 const els = {
@@ -3215,7 +3216,9 @@ async function loadReport(date, updateQuery = true, { revision = ++state.loadRev
   renderSections(els.dashboardSections, dashboardSections);
   renderSections(els.detailSections, report.detail.sections);
   renderStatus(state.index, state.currentDate);
+  state.historyMonth = dateMonth(date);
   renderHistory(state.index);
+  state.dailyChart?.sync(index, date);
   if (shouldAnimateSnapshot) finishSnapshotTransition();
   } catch (error) {
     if (shouldAnimateSnapshot && revision === state.loadRevision) cancelSnapshotTransition();
@@ -3364,6 +3367,14 @@ els.historyToggleButton.addEventListener("click", () => {
 });
 
 if (window.matchMedia("(max-width: 1024px)").matches) setHistoryCollapsed(true);
+
+import("./taiex.js?v=1").then(({ createChart }) => {
+  state.dailyChart = createChart(document.querySelector("#taiex"), {
+    fetchJson, selectReport,
+    outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),
+  });
+  if (state.index && state.currentDate) state.dailyChart.sync(state.index, state.currentDate);
+}).catch(error => console.warn("日線未載入", error));
 
 loadIndex().catch((error) => {
   els.heroTitle.textContent = "資料載入失敗";
