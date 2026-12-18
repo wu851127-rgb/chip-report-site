@@ -1,5 +1,5 @@
-const periods = [5, 10, 20, 60];
-const colors = ["#f1bb58", "#62c8fa", "#be9bff", "#91b8cc"];
+const periods = [5, 10, 20, 60, 120];
+const colors = ["#f1bb58", "#62c8fa", "#be9bff", "#91b8cc", "#f499c2"];
 const fmt = [0,1,2].map(n => new Intl.NumberFormat("en-US",{minimumFractionDigits:n,maximumFractionDigits:n}));
 const num = (x,n=2) => fmt[n].format(x);
 const signed = (x,n=2) => (x>0?"+":"")+num(x,n);
@@ -94,7 +94,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   const $ = sel => root.querySelector(sel);
   const fields = Object.fromEntries([...root.querySelectorAll("[data-tx]")].map(el=>[el.dataset.tx,el]));
   const plot = $(".tx-plot"), body = $("#txBody"), fold = $(".tx-fold");
-  const averages = new Set([5,20]);
+  const averages = new Set([5,20,120]);
   fields.long.parentElement.title="小台散戶多單 + 微台散戶多單 ÷ 5，以小台口數表示";
   fields.rank.parentElement.title="散戶多單持倉占比的近45日相對位階（同值取中間排名）";
   fields.put.parentElement.title="外資買進賣權未平倉口數減去賣出賣權未平倉口數，並非 SP 訊號";
@@ -196,7 +196,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     });
     parts.push(`<path d="M0 ${priceHeight}H${right} M0 ${bottom}H${right}" class="tx-grid"/>`,text(width-4,bottom-10,"成交額","end"));
     periods.forEach((n,i)=>{
-      if(averages.has(n)) parts.push(`<polyline fill="none" stroke="${colors[i]}" stroke-width="1.45" stroke-linejoin="round"
+      if(averages.has(n) && view.some(d=>Number.isFinite(d["ma"+n]))) parts.push(`<polyline fill="none" stroke="${colors[i]}" stroke-width="1.45" stroke-linejoin="round"
         points="${view.flatMap((d,j)=>d["ma"+n]==null?[]:[x(j)+","+y(d["ma"+n])]).join(" ")}"/>`);
     });
     parts.push(`<path class="tx-cross" stroke-dasharray="4 4" fill="none" stroke="#bfddea" opacity=".66"/>
@@ -238,7 +238,11 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       el.hidden=unit!=="日" && size>=series.length;
       el.setAttribute("aria-pressed",size===days);
     });
-    root.querySelectorAll("[data-period]").forEach(el=>el.setAttribute("aria-pressed",averages.has(Number(el.dataset.period))));
+    root.querySelectorAll("[data-period]").forEach(el=>{
+      const n=Number(el.dataset.period);
+      el.title="最近 "+n+" "+unit+"的收盤均價";
+      el.setAttribute("aria-pressed",averages.has(n));
+    });
     draw();
     if(body.hidden) update();
   }
@@ -363,7 +367,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       ]);
       if(revision!==generation) return;
       const dates=new Set(index.reports.map(r=>r.date));
-      const keys="open high low close previous turnover futures delta put long ma5 ma10 ma20 ma60".split(" ");
+      const keys="open high low close previous turnover futures delta put long ma5 ma10 ma20 ma60 ma120".split(" ");
       if(data.version!==1 || !data.rows.every((d,i)=>
         /^\d{4}-\d{2}-\d{2}$/.test(d.date) && (!i || d.date>data.rows[i-1].date)
         && keys.every(k=>Number.isFinite(d[k])) && d.previous>0 && (d.rank==null || Number.isFinite(d.rank))
@@ -384,7 +388,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
           if(!d || typeof d.date!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) break;
           if(d.date<=last) continue;
           if(d.date<=rows.at(-1).date || d.previous!==rows.at(-1).close ||
-            !["open","high","low","close","ma5","ma10","ma20","ma60"].every(k=>Number.isFinite(d[k])) ||
+            !["open","high","low","close","ma5","ma10","ma20","ma60","ma120"].every(k=>Number.isFinite(d[k])) ||
             !(0<d.low && d.low<=Math.min(d.open,d.close) && Math.max(d.open,d.close)<=d.high) ||
             !(d.turnover===null || Number.isFinite(d.turnover))) break;
           rows.push({...d,priceOnly:true});
