@@ -3091,7 +3091,7 @@ function renderStatus(index, currentDate) {
   }).format(new Date());
 
   const ok = currentDate === today;
-  els.statusToday.textContent = ok ? "已更新" : "非今日";
+  els.statusToday.textContent = ok ? "已更新" : state.priceDate===today ? "日 K 已更新，籌碼待更新" : "非今日";
   els.statusToday.classList.toggle("is-good", ok);
   els.statusToday.classList.toggle("is-warn", !ok);
 }
@@ -3368,9 +3368,25 @@ els.historyToggleButton.addEventListener("click", () => {
 
 if (window.matchMedia("(max-width: 1024px)").matches) setHistoryCollapsed(true);
 
-import("./taiex.js?v=2").then(({ createChart }) => {
+function showPriceDate(date) {
+  state.priceDate=date;
+  const entry=document.querySelector("#priceSnapshot");
+  const jump=document.querySelector("#priceJump");
+  entry.hidden=jump.hidden=!date;
+  if(date) {
+    entry.textContent=date.slice(5).replace("-","/")+"　日 K｜籌碼待更新";
+    jump.textContent="查看最新日 K　"+date;
+    entry.onclick=jump.onclick=()=>{
+      document.querySelector('[data-tab="dashboard"]').click();
+      state.dailyChart.openPrice();
+    };
+  }
+  if(state.index) renderStatus(state.index,state.currentDate);
+}
+
+import("./taiex.js?v=3").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
-    fetchJson, selectReport,
+    fetchJson, selectReport, onPriceDate:showPriceDate,
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),
   });
   if (state.index && state.currentDate) state.dailyChart.sync(state.index, state.currentDate);

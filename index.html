@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
     <link rel="stylesheet" href="./styles.css?v=20261026-market-maintenance" />
-    <link rel="stylesheet" href="./taiex.css?v=1" />
+    <link rel="stylesheet" href="./taiex.css?v=2" />
   </head>
   <body>
     <div class="shell">
@@ -35,6 +35,7 @@
           <button id="retryReportButton" class="report-retry-button" type="button" hidden>重試日期載入</button>
           <label class="history-filter-label" for="historyMonthFilter">選擇月份</label>
           <select id="historyMonthFilter" class="history-month-filter"></select>
+          <button id="priceSnapshot" class="price-link" type="button" hidden></button>
           <nav id="historyList" class="history-list"></nav>
         </div>
       </aside>
@@ -49,9 +50,10 @@
           <div class="hero-side">
             <div class="status-panel">
               <div class="status-row">
-                <span class="status-label">最新資料日期</span>
+                <span class="status-label">最新籌碼日期</span>
                 <span id="statusLatestDate" class="status-value">—</span>
               </div>
+              <button id="priceJump" class="price-link" type="button" hidden></button>
               <div class="status-row">
                 <span class="status-label">快照更新時間</span>
                 <span id="statusGeneratedAt" class="status-value">—</span>
@@ -151,6 +153,6 @@
       <p class="trend-tooltip-reading"></p>
     </aside>
 
-    <script type="module" src="./app.js?v=20261218-afternoon"></script>
+    <script type="module" src="./app.js?v=20261218-price-link"></script>
   </body>
 </html>

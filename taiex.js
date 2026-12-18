@@ -6,7 +6,7 @@ const signed = (x,n=2) => (x>0?"+":"")+num(x,n);
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
 const chips = {futures:"外資期貨淨部位",delta:"期貨日增減",put:"外資 BP − SP",long:"散戶等值多單",rank:"多單占比位階",bias:"Desk View"};
 
-export function createChart(root,{fetchJson,selectReport,outlook}) {
+export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   root.innerHTML = `
     <div class="tx-head">
       <h2><span>TAIEX</span>加權指數 <small>日線</small></h2>
@@ -255,6 +255,7 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
   }
   async function load() {
     const revision=++generation;
+    onPriceDate(null);
     root.hidden=true;
     rows=[];
     view=[];
@@ -289,14 +290,21 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
       console.warn("TAIEX",error);
     }
     display(true);
+    if(rows.at(-1)?.priceOnly) onPriceDate(rows.at(-1).date);
   }
   $(".tx-error button").onclick=load;
   new ResizeObserver(draw).observe(plot);
-  return {sync(nextIndex,date) {
+  return {async openPrice() {
+    if(!rows.at(-1)?.priceOnly) return;
+    if(body.hidden) fold.click();
+    await choose(rows.at(-1).date,true);
+    root.scrollIntoView({block:"start"});
+    plot.focus({preventScroll:true});
+  },sync(nextIndex,date) {
     cancelAnimationFrame(raf);
     const internal=pending===date;
     reportDate=date;
-    selected=!internal && date===nextIndex.latestDate && nextIndex===index && rows.at(-1)?.priceOnly?rows.at(-1).date:date;
+    selected=date;
     locked=internal?date:null;
     pending=preview=null;
     if(nextIndex!==index) {
