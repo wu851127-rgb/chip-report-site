@@ -273,28 +273,38 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
         && keys.every(k=>Number.isFinite(d[k])) && d.previous>0 && (d.rank==null || Number.isFinite(d.rank))
       )) throw new Error("Invalid TAIEX series");
       rows=data.rows.filter(d=>dates.has(d.date));
-      if(extra?.version===1 && Array.isArray(extra.rows) && rows.at(-1)?.date===index.latestDate) {
+      appendPrices(extra);
+    } catch(error) {
+      if(revision!==generation) return;
+      console.warn("TAIEX",error);
+    }
+    display(true);
+  }
+  function appendPrices(extra) {
+      if(extra?.version===1 && Array.isArray(extra.rows) && rows.at(-1)?.date>=index.latestDate) {
+        const last=rows.at(-1).date;
         for(const d of extra.rows) {
           if(!d || typeof d.date!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) break;
-          if(d.date<=index.latestDate) continue;
+          if(d.date<=last) continue;
           if(d.date<=rows.at(-1).date || d.previous!==rows.at(-1).close ||
             !["open","high","low","close","ma5","ma10","ma20","ma60"].every(k=>Number.isFinite(d[k])) ||
             !(0<d.low && d.low<=Math.min(d.open,d.close) && Math.max(d.open,d.close)<=d.high) ||
             !(d.turnover===null || Number.isFinite(d.turnover))) break;
           rows.push({...d,priceOnly:true});
         }
-        if(reportDate===index.latestDate) selected=rows.at(-1).date;
+        if(rows.at(-1).date===last) return;
+        if(reportDate===index.latestDate && !locked && !pending) {
+          selected=rows.at(-1).date;
+          preview=null;
+          range(true);
+          if(body.hidden) update();
+        }
+        onPriceDate(rows.at(-1).date);
       }
-    } catch(error) {
-      if(revision!==generation) return;
-      console.warn("TAIEX",error);
-    }
-    display(true);
-    if(rows.at(-1)?.priceOnly) onPriceDate(rows.at(-1).date);
   }
   $(".tx-error button").onclick=load;
   new ResizeObserver(draw).observe(plot);
-  return {async openPrice() {
+  return {appendPrices, async openPrice() {
     if(!rows.at(-1)?.priceOnly) return;
     if(body.hidden) fold.click();
     await choose(rows.at(-1).date,true);

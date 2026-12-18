@@ -3343,7 +3343,32 @@ async function refreshReports() {
   }
 }
 
+let checkingPublication = false;
+async function checkPublication() {
+  if (document.hidden || checkingPublication || !state.index || !state.currentDate ||
+      state.refreshing || els.refreshStatus.dataset.state === "loading") return;
+  const revision = state.loadRevision;
+  checkingPublication = true;
+  try {
+    const [next, prices] = await Promise.all([
+      fetchJson("./data/reports/index.json", {timeoutMs:5000}).catch(()=>null),
+      fetchJson("./data/taiex-preview.json", {timeoutMs:5000}).catch(()=>null),
+    ]);
+    if (revision !== state.loadRevision || state.refreshing || document.hidden) return;
+    if (next?.latestDate > state.index.latestDate) {
+      await refreshReports();
+    } else if (prices?.rows?.at?.(-1)?.date > (state.priceDate || state.index.latestDate)) {
+      state.dailyChart?.appendPrices(prices);
+    }
+  } finally {
+    checkingPublication = false;
+  }
+}
+
 els.refreshButton.addEventListener("click", refreshReports);
+window.setInterval(checkPublication, 60000);
+document.addEventListener("visibilitychange", checkPublication);
+window.addEventListener("online", checkPublication);
 els.retryReportButton.addEventListener("click", () => {
   if (state.failedDate) selectReport(state.failedDate);
 });
@@ -3384,7 +3409,7 @@ function showPriceDate(date) {
   if(state.index) renderStatus(state.index,state.currentDate);
 }
 
-import("./taiex.js?v=3").then(({ createChart }) => {
+import("./taiex.js?v=4").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
     fetchJson, selectReport, onPriceDate:showPriceDate,
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),
