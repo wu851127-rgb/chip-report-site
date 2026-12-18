@@ -6,16 +6,69 @@ const signed = (x,n=2) => (x>0?"+":"")+num(x,n);
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
 const chips = {futures:"外資期貨淨部位",delta:"期貨日增減",put:"外資 BP − SP",long:"散戶等值多單",rank:"多單占比位階",bias:"Desk View"};
 
+function bucket(date, unit) {
+  if(unit==="月") return date.slice(0,7);
+  if(unit==="日") return date;
+  const d=new Date(date+"T00:00:00Z");
+  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+  return d.toISOString().slice(0,10);
+}
+
+export function candles(rows, history, unit, adjusted) {
+  if(!rows.length || (unit==="日" && !adjusted)) return rows;
+  const last=rows.at(-1);
+  const anchor=adjusted?last.close/last.tr:1;
+  const closeOf=d=>adjusted?d.tr*anchor:d.close;
+  const prior=new Map();
+  for(const d of history) prior.set(bucket(d.date,unit),closeOf(d));
+  const bars=[];
+  for(const d of rows) {
+    const key=bucket(d.date,unit), prev=bars.at(-1);
+    const factor=adjusted?closeOf(d)/d.close:1;
+    const bar={...d,key,start:d.date,open:d.open*factor,high:d.high*factor,
+      low:d.low*factor,close:closeOf(d)};
+    if(prev?.key===key) {
+      bar.start=prev.start;
+      bar.open=prev.open;
+      bar.high=Math.max(prev.high,bar.high);
+      bar.low=Math.min(prev.low,bar.low);
+      bar.turnover=prev.turnover==null || d.turnover==null?null:prev.turnover+d.turnover;
+      bars.pop();
+    }
+    bars.push(bar);
+  }
+  // Warm up with period closes only. The first visible period may start mid-week/month.
+  bars[0].partial=prior.delete(bars[0].key);
+  const closes=[...prior.values()];
+  for(const bar of bars) {
+    bar.previous=closes.at(-1) ?? bar.previous;
+    closes.push(bar.close);
+    for(const n of periods) {
+      bar["ma"+n]=closes.length<n?null:closes.slice(-n).reduce((a,b)=>a+b,0)/n;
+    }
+  }
+  return bars;
+}
+
 export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   root.innerHTML = `
     <div class="tx-head">
-      <h2><span>TAIEX</span>加權指數 <small>日線</small></h2>
+      <h2><span>TAIEX</span>加權指數 <small>日 K</small></h2>
       <div class="tx-quote"><strong data-tx="close"></strong><span data-tx="change"></span></div>
       <button class="tx-fold" aria-expanded="true" aria-controls="txBody">收合</button>
     </div>
     <div id="txBody">
+      <div class="tx-modes">
+        <div class="tx-range" role="group" aria-label="K 線週期">
+          <button data-unit="日">日 K</button><button data-unit="週">週 K</button><button data-unit="月">月 K</button>
+        </div>
+        <div class="tx-range" role="group" aria-label="指數基準">
+          <button data-basis="raw">原始指數</button><button data-basis="adjusted" title="依證交所報酬指數與價格指數的每日比值換算，以最新收盤為基準">還原權息（推算）</button>
+        </div>
+      </div>
+      <div class="tx-note" role="status"></div>
       <div class="tx-tools">
-        <div class="tx-range" role="group" aria-label="顯示交易日數">
+        <div class="tx-range" role="group" aria-label="顯示期間">
           ${[20,60,120,0].map(n=>`<button data-days="${n}">${n?n+" 日":"全部"}</button>`).join("")}
         </div>
         <div class="tx-ma" role="group" aria-label="切換均線">
@@ -28,7 +81,8 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
         <span>低 <b data-tx="low"></b></span><span>收 <b data-tx="last"></b></span>
         <span>成交 <b data-tx="amount"></b> 億</span>
       </div>
-      <div class="tx-plot" tabindex="0" role="slider" aria-label="日線日期，左右鍵移動，Enter 切換報表，Esc 取消預覽" aria-valuemin="1"></div>
+      <div class="tx-plot" tabindex="0" role="slider" aria-label="K 線日期，左右鍵移動，Enter 切換報表，Esc 取消預覽" aria-valuemin="1"></div>
+      <div class="tx-asof" data-tx="asof"></div>
       <dl class="tx-chips">${Object.entries(chips).map(([k,v])=>`<div><dt>${v}</dt><dd data-tx="${k}"></dd></div>`).join("")}</dl>
       <div class="tx-foot">
         <span data-tx="status" role="status"></span>
@@ -46,12 +100,16 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   fields.put.parentElement.title="外資買進賣權未平倉口數減去賣出賣權未平倉口數，並非 SP 訊號";
   let index, rows=[], view=[], selected, locked, preview, pending, generation=0, days=60;
   let scale, raf, lastPoint, reportDate;
-  const active = () => preview ?? selected;
+  let unit="日", adjusted=false, history=[], series=[];
+  const spans={"日":[20,60,120,0],"週":[8,16,26,0],"月":[3,6,12,0]};
+  const axis=date=>unit==="月"?date.slice(2,7).replace("-","/"):date.slice(5).replace("-","/");
+  const selectedBar=()=>series.find(d=>d.date>=selected)?.date ?? selected;
+  const active = () => preview ?? selectedBar();
 
   function update() {
     const i = view.findIndex(d=>d.date===active());
     if (i<0) return;
-    const row=view[i], change=row.close-row.previous, bias=row.priceOnly?{}:outlook(row.date);
+    const row=view[i], change=Math.round((row.close-row.previous)*100)/100, bias=row.priceOnly?{}:outlook(row.date);
     const values = {
       date:(preview && preview!==selected?"預覽 ":"")+row.date.replaceAll("-","/"),
       close:num(row.close),change:signed(change)+"  ("+signed(change/row.previous*100)+"%)",
@@ -65,10 +123,18 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       values.date="行情 "+row.date.replaceAll("-","/");
       if(row.turnover==null) values.amount="待更新";
     }
-    if(!pending && rows.at(-1).priceOnly) {
+    if(!pending && rows.at(-1).priceOnly && row.priceOnly) {
       values.status="日線 "+rows.at(-1).date+" · 籌碼待更新 ｜ 報表 "+reportDate;
     }
-    for (const n of periods) values["ma"+n]=num(row["ma"+n]);
+    values.asof="";
+    if(row.turnover==null) values.amount="待更新";
+    if(unit!=="日") {
+      values.date=row.start.replaceAll("-","/")+" 至 "+row.date.slice(5).replace("-","/");
+      values.asof=(row.partial?"起始資料不完整 · ":"")+(row===series.at(-1)?"最新一期截至 "+row.date+" · ":"")+
+        "成交額為區間合計 ｜ 籌碼取 "+row.date+(row.priceOnly?"（待更新）":" 單日快照");
+    }
+    if(!pending && !row.priceOnly && reportDate!==row.date) values.status="報表 "+reportDate;
+    for (const n of periods) values["ma"+n]=row["ma"+n]==null?"資料不足":num(row["ma"+n]);
     for (const [k,v] of Object.entries(values)) fields[k].textContent=v;
     fields.change.style.color=change>0?"var(--bull)":change<0?"var(--bear)":"";
     fields.bias.style.color=bias.bias==="bullish"?"var(--bull)":bias.bias==="bearish"?"var(--bear)":"";
@@ -93,7 +159,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     $(".tx-tag").setAttribute("transform",`translate(${right+2} ${cy})`);
     $(".tx-tag text").textContent=values.close;
     $(".tx-date-tag").setAttribute("transform",`translate(${clamp(cx,26,right-26)} ${scale.bottom+14})`);
-    $(".tx-date-tag text").textContent=row.date.slice(5).replace("-","/");
+    $(".tx-date-tag text").textContent=axis(row.date);
   }
 
   function draw() {
@@ -101,7 +167,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     if(!rows.length || !width || !height || !view.length) return;
     const right=width-72, bottom=height-27, priceHeight=bottom-44;
     const step=right/view.length, x=i=>(i+.5)*step;
-    const prices=view.flatMap(d=>[d.low,d.high,...[...averages].map(n=>d["ma"+n])]);
+    const prices=view.flatMap(d=>[d.low,d.high,...[...averages].map(n=>d["ma"+n])]).filter(Number.isFinite);
     const lo=Math.min(...prices), hi=Math.max(...prices), range=Math.max(1,hi-lo);
     const y=p=>14+(hi-p)*(priceHeight-28)/range;
     scale={x,y,right,bottom,step};
@@ -115,14 +181,14 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     }
     const spacing=Math.ceil(66/step);
     const bar=clamp(step*.62,1,18);
-    const selectedIndex=view.findIndex(d=>d.date===selected);
+    const selectedIndex=view.findIndex(d=>d.date===selectedBar());
     if(selectedIndex>=0) parts.push(`<rect x="${selectedIndex*step}" width="${step}" height="${bottom}" fill="#84cfe3" opacity=".09"/>`);
     view.forEach((d,i)=>{
       const cx=x(i), color=d.close>d.open?"#ff6d68":d.close<d.open?"#32c993":"#b8c8d6";
       const vol=32*d.turnover/maxVolume;
       if (i%spacing===0 && cx<right-18) {
         parts.push(`<path class="tx-grid" stroke-dasharray="2 5" d="M${cx} 0V${bottom}"/>`,
-          text(Math.max(cx,20),bottom+18,d.date.slice(5).replace("-","/")));
+          text(Math.max(cx,20),bottom+18,axis(d.date)));
       }
       parts.push(`<g fill="${color}"><path stroke="${color}" d="M${cx} ${y(d.high)}V${y(d.low)}"/>
         <rect x="${cx-bar/2}" y="${Math.min(y(d.open),y(d.close))}" width="${bar}" height="${Math.max(1.3,Math.abs(y(d.open)-y(d.close)))}"/>
@@ -131,7 +197,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     parts.push(`<path d="M0 ${priceHeight}H${right} M0 ${bottom}H${right}" class="tx-grid"/>`,text(width-4,bottom-10,"成交額","end"));
     periods.forEach((n,i)=>{
       if(averages.has(n)) parts.push(`<polyline fill="none" stroke="${colors[i]}" stroke-width="1.45" stroke-linejoin="round"
-        points="${view.map((d,j)=>x(j)+","+y(d["ma"+n])).join(" ")}"/>`);
+        points="${view.flatMap((d,j)=>d["ma"+n]==null?[]:[x(j)+","+y(d["ma"+n])]).join(" ")}"/>`);
     });
     parts.push(`<path class="tx-cross" stroke-dasharray="4 4" fill="none" stroke="#bfddea" opacity=".66"/>
       <circle class="tx-dot" r="3.2" fill="#e0f6ff" stroke="#07131e"/>
@@ -143,17 +209,38 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   }
 
   function range(reset=false) {
-    const at=rows.findIndex(d=>d.date===selected);
+    const ready=history.length>0 && [...history,...rows].every(d=>Number.isFinite(d.tr)&&d.tr>0);
+    if(!ready) adjusted=false;
+    series=candles(rows,history,unit,adjusted);
+    const at=series.findIndex(d=>d.date>=selected);
     if(at<0) return;
-    const count=days || rows.length;
+    const count=days || series.length;
+    $("h2 small").textContent=unit+" K"+(adjusted?" · 還原權息（推算）":"");
+    $(".tx-note").textContent=!ready?"報酬指數尚未齊備，目前顯示原始指數。":
+      adjusted?"以 "+rows.at(-1).date+" 收盤為基準，按每日報酬指數比值推算。籌碼仍為原始資料。":"";
+    root.querySelectorAll("[data-unit]").forEach(el=>el.setAttribute("aria-pressed",el.dataset.unit===unit));
+    root.querySelectorAll("[data-basis]").forEach(el=>{
+      el.disabled=!ready && el.dataset.basis==="adjusted";
+      el.setAttribute("aria-pressed",(el.dataset.basis==="adjusted")===adjusted);
+    });
     // Keep the time axis stationary when selecting another candle within the window.
-    if(reset || !view.some(d=>d.date===selected)) {
-      const end=Math.min(rows.length,Math.max(at+1,count));
-      view=rows.slice(Math.max(0,end-count),end);
+    if(reset || !view.some(d=>d.date===series[at].date)) {
+      const end=Math.min(series.length,Math.max(at+1,count));
+      view=series.slice(Math.max(0,end-count),end);
+    } else {
+      const start=series.findIndex(d=>d.date===view[0].date);
+      view=series.slice(start,start+count);
     }
-    root.querySelectorAll("[data-days]").forEach(el=>el.setAttribute("aria-pressed",Number(el.dataset.days)===days));
+    root.querySelectorAll("[data-days]").forEach((el,i)=>{
+      const size=spans[unit][i];
+      el.dataset.days=size;
+      el.textContent=size?size+" "+unit:"全部";
+      el.hidden=unit!=="日" && size>=series.length;
+      el.setAttribute("aria-pressed",size===days);
+    });
     root.querySelectorAll("[data-period]").forEach(el=>el.setAttribute("aria-pressed",averages.has(Number(el.dataset.period))));
     draw();
+    if(body.hidden) update();
   }
 
   function show(date) {
@@ -233,6 +320,15 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     fold.textContent=body.hidden?"展開":"收合";
     if(!body.hidden) draw();
   };
+  root.querySelectorAll("[data-unit],[data-basis]").forEach(el=>el.onclick=()=>{
+    cancelAnimationFrame(raf);
+    preview=null;
+    if(el.dataset.unit) {
+      unit=el.dataset.unit;
+      days=unit==="日"?60:0;
+    } else adjusted=el.dataset.basis==="adjusted";
+    range(true);
+  });
   root.querySelectorAll("[data-days]").forEach(el=>el.onclick=()=>{
     days=Number(el.dataset.days);
     show(null);
@@ -272,6 +368,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
         /^\d{4}-\d{2}-\d{2}$/.test(d.date) && (!i || d.date>data.rows[i-1].date)
         && keys.every(k=>Number.isFinite(d[k])) && d.previous>0 && (d.rank==null || Number.isFinite(d.rank))
       )) throw new Error("Invalid TAIEX series");
+      history=Array.isArray(data.history)?data.history:[];
       rows=data.rows.filter(d=>dates.has(d.date));
       appendPrices(extra);
     } catch(error) {
@@ -298,7 +395,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
           preview=null;
           range(true);
           if(body.hidden) update();
-        }
+        } else range(true);
         onPriceDate(rows.at(-1).date);
       }
   }
@@ -306,6 +403,8 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   new ResizeObserver(draw).observe(plot);
   return {appendPrices, async openPrice() {
     if(!rows.at(-1)?.priceOnly) return;
+    unit="日";
+    days=60;
     if(body.hidden) fold.click();
     await choose(rows.at(-1).date,true);
     root.scrollIntoView({block:"start"});

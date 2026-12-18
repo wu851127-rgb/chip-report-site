@@ -3409,7 +3409,7 @@ function showPriceDate(date) {
   if(state.index) renderStatus(state.index,state.currentDate);
 }
 
-import("./taiex.js?v=4").then(({ createChart }) => {
+import("./taiex.js?v=5").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
     fetchJson, selectReport, onPriceDate:showPriceDate,
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),

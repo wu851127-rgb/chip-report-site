@@ -1,3 +1,11 @@
+.tx-modes {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-bottom:9px;border-bottom:1px solid #95bada21}
+.tx-modes .tx-range button {font-weight:600;padding:6px 13px}
+.tx-note:not(:empty),.tx-asof:not(:empty) {color:#a3c7db;margin:8px 0;font-size:11px;line-height:1.6}
+@container (max-width:740px) {
+  .tx-data [data-tx=date] {grid-column:1/-1}
+  .tx-modes .tx-range {flex:1 1 auto}
+  .tx-modes .tx-range button {flex:1;padding:6px}
+}
 .price-link:not([hidden]) {
   display:block;width:100%;margin:6px 0;padding:9px 8px;
   border:1px solid #83cde54d;border-radius:3px;background:#153144;
