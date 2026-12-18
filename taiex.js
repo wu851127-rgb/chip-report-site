@@ -45,13 +45,13 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
   fields.rank.parentElement.title="散戶多單持倉占比的近45日相對位階（同值取中間排名）";
   fields.put.parentElement.title="外資買進賣權未平倉口數減去賣出賣權未平倉口數，並非 SP 訊號";
   let index, rows=[], view=[], selected, locked, preview, pending, generation=0, days=60;
-  let scale, raf, lastPoint;
+  let scale, raf, lastPoint, reportDate;
   const active = () => preview ?? selected;
 
   function update() {
     const i = view.findIndex(d=>d.date===active());
     if (i<0) return;
-    const row=view[i], change=row.close-row.previous, bias=outlook(row.date);
+    const row=view[i], change=row.close-row.previous, bias=row.priceOnly?{}:outlook(row.date);
     const values = {
       date:(preview && preview!==selected?"預覽 ":"")+row.date.replaceAll("-","/"),
       close:num(row.close),change:signed(change)+"  ("+signed(change/row.previous*100)+"%)",
@@ -60,6 +60,14 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
       rank:row.rank==null?"樣本不足":num(row.rank,1)+"%", bias:bias.label,
       status:pending?"載入 "+pending+"…":(locked?"已鎖定 ":"報表 ")+selected,
     };
+    if(row.priceOnly) {
+      for(const key of Object.keys(chips)) values[key]="待更新";
+      values.date="行情 "+row.date.replaceAll("-","/");
+      if(row.turnover==null) values.amount="待更新";
+    }
+    if(!pending && rows.at(-1).priceOnly) {
+      values.status="日線 "+rows.at(-1).date+" · 籌碼待更新 ｜ 報表 "+reportDate;
+    }
     for (const n of periods) values["ma"+n]=num(row["ma"+n]);
     for (const [k,v] of Object.entries(values)) fields[k].textContent=v;
     fields.change.style.color=change>0?"var(--bull)":change<0?"var(--bear)":"";
@@ -67,7 +75,9 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
     fields.bias.title=bias.qualifier || "";
     fields.date.classList.toggle("preview",row.date!==selected);
     $(".tx-apply").textContent=locked===row.date?"解除鎖定":"檢視此日";
-    $(".tx-latest").disabled=!pending && selected===index.latestDate && !locked && !preview;
+    $(".tx-apply").disabled=!!row.priceOnly;
+    $(".tx-apply").textContent=row.priceOnly?"籌碼待更新":$(".tx-apply").textContent;
+    $(".tx-latest").disabled=!pending && selected===rows.at(-1).date && reportDate===index.latestDate && !locked && !preview;
     plot.setAttribute("aria-valuenow",i+1);
     plot.setAttribute("aria-valuetext",row.date+" 收盤 "+values.close+" "+values.change);
     if (!scale || body.hidden) return;
@@ -169,6 +179,18 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
   });
   async function choose(date,latest=false) {
     if(!date || pending) return;
+    if(date>index.latestDate) {
+      if(reportDate!==index.latestDate) {
+        pending=index.latestDate;
+        const ok=await selectReport(index.latestDate);
+        if(!ok) { pending=null; show(null); return; }
+      }
+      selected=date;
+      locked=null;
+      show(null);
+      range(latest);
+      return;
+    }
     if(date===selected) {
       locked=latest || locked===date?null:date;
       show(null);
@@ -203,7 +225,7 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
     e.preventDefault();
   });
   $(".tx-apply").onclick=()=>choose(active());
-  $(".tx-latest").onclick=()=>choose(index.latestDate,true);
+  $(".tx-latest").onclick=()=>choose(rows.at(-1)?.date,true);
   fold.onclick=()=>{
     show(null);
     body.hidden=!body.hidden;
@@ -238,7 +260,10 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
     view=[];
     scale=null;
     try {
-      const data=await fetchJson("./data/taiex-daily.json",{timeoutMs:8000});
+      const [data,extra]=await Promise.all([
+        fetchJson("./data/taiex-daily.json",{timeoutMs:8000}),
+        fetchJson("./data/taiex-preview.json",{timeoutMs:3500}).catch(()=>null),
+      ]);
       if(revision!==generation) return;
       const dates=new Set(index.reports.map(r=>r.date));
       const keys="open high low close previous turnover futures delta put long ma5 ma10 ma20 ma60".split(" ");
@@ -247,6 +272,18 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
         && keys.every(k=>Number.isFinite(d[k])) && d.previous>0 && (d.rank==null || Number.isFinite(d.rank))
       )) throw new Error("Invalid TAIEX series");
       rows=data.rows.filter(d=>dates.has(d.date));
+      if(extra?.version===1 && Array.isArray(extra.rows) && rows.at(-1)?.date===index.latestDate) {
+        for(const d of extra.rows) {
+          if(!d || typeof d.date!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) break;
+          if(d.date<=index.latestDate) continue;
+          if(d.date<=rows.at(-1).date || d.previous!==rows.at(-1).close ||
+            !["open","high","low","close","ma5","ma10","ma20","ma60"].every(k=>Number.isFinite(d[k])) ||
+            !(0<d.low && d.low<=Math.min(d.open,d.close) && Math.max(d.open,d.close)<=d.high) ||
+            !(d.turnover===null || Number.isFinite(d.turnover))) break;
+          rows.push({...d,priceOnly:true});
+        }
+        if(reportDate===index.latestDate) selected=rows.at(-1).date;
+      }
     } catch(error) {
       if(revision!==generation) return;
       console.warn("TAIEX",error);
@@ -258,7 +295,8 @@ export function createChart(root,{fetchJson,selectReport,outlook}) {
   return {sync(nextIndex,date) {
     cancelAnimationFrame(raf);
     const internal=pending===date;
-    selected=date;
+    reportDate=date;
+    selected=!internal && date===nextIndex.latestDate && nextIndex===index && rows.at(-1)?.priceOnly?rows.at(-1).date:date;
     locked=internal?date:null;
     pending=preview=null;
     if(nextIndex!==index) {

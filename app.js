@@ -3368,7 +3368,7 @@ els.historyToggleButton.addEventListener("click", () => {
 
 if (window.matchMedia("(max-width: 1024px)").matches) setHistoryCollapsed(true);
 
-import("./taiex.js?v=1").then(({ createChart }) => {
+import("./taiex.js?v=2").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
     fetchJson, selectReport,
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),
