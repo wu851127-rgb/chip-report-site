@@ -60,6 +60,7 @@
 .tx-data [data-tx=date] {min-width:112px}
 .tx-data [data-tx=date].preview {color:#8fe3fa}
 .tx-plot {height:clamp(255px,23vw,340px);overflow:hidden;touch-action:pan-y;cursor:crosshair;user-select:none}
+.tx-plot.is-dragging {cursor:grabbing}
 .tx-plot svg {display:block;pointer-events:none}
 .tx-plot text {font:11px var(--mono);fill:#99b0c8}
 .tx-grid {stroke:#8cb5da;stroke-opacity:.14}
@@ -76,9 +77,17 @@
 .tx-chips dd {margin:4px 0 0;font:600 14px var(--mono);color:#e4edf6}
 .tx-chips div:nth-child(-n+4) dd::after {content:"口";margin-left:3px;font-size:10px;color:var(--muted)}
 .tx-foot {gap:5px;font-size:11px}
+.content.is-snapshot-loading .view.is-active > .tx {
+  opacity:1;
+  filter:none;
+  transition:none;
+}
+.content.is-snapshot-entering .view.is-active > .tx {animation:none}
 .tx-foot [role=status] {color:#a1d8e7;margin-right:auto}
 .tx .tx-apply {display:none}
 .tx .tx-latest,.tx .tx-apply,.tx .tx-fold,.tx-error button {border-color:#95bada40}
+.tx .tx-latest:not(:disabled) {background:#153144;color:#b1ecff;border-color:#83cde573}
+.tx .tx-latest:hover:not(:disabled) {background:#204660;color:#fff}
 .tx-error {margin:0}
 @container (max-width:740px) {
   .tx-chips {grid-template-columns:repeat(3,minmax(0,1fr))}
