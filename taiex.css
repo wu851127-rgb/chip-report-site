@@ -48,11 +48,11 @@
 }
 .tx :is(button,.tx-plot):focus-visible {outline:2px solid #84d6eb;outline-offset:1px}
 .tx .tx-fold {margin-left:auto}
-.tx button:hover:not(:disabled),.tx-range button[aria-pressed=true] {background:#203e53;color:#b1ecff}
+.tx button:hover:not(:disabled),.tx-range button[aria-pressed=true] {background:var(--action-bg);color:var(--action);border-color:var(--action-line)}
 .tx button:disabled {opacity:.55;cursor:default}
 .tx-tools {margin-top:10px;justify-content:space-between;gap:6px}
 .tx-range {padding:2px;gap:1px;background:#07121c;border-radius:5px}
-.tx-ma {gap:2px;font:11px var(--mono)}
+.tx-ma {gap:2px;font:12px var(--mono)}
 .tx-ma button {padding:6px}
 .tx-ma button[aria-pressed=true] {color:var(--ma)}
 .tx-ma button[aria-pressed=false] b {display:none}
@@ -114,5 +114,5 @@
 @media (hover:none),(pointer:coarse) {
   .tx-help {display:none}
   .tx .tx-apply {display:block}
-  .tx button {min-height:36px}
+  .tx button {min-height:var(--target)}
 }

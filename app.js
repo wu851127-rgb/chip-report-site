@@ -2779,7 +2779,23 @@ function buildRetailPositionPanel(position) {
   const historyLabel = document.createElement("span");
   historyLabel.textContent = "45 日部位軌跡";
   const historyDate = document.createElement("strong");
-  historyHead.append(historyLabel, historyDate);
+  const stepper = document.createElement("div");
+  stepper.className = "retail-stepper";
+  historyDate.setAttribute("aria-live", "polite");
+  let selectedIndex = 0;
+  const step = (label, symbol, offset) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = symbol;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", () => updateSelected(selectedIndex + offset));
+    return button;
+  };
+  // History is newest first; the chart runs oldest to newest.
+  const older = step("前一交易日", "‹", 1);
+  const newer = step("後一交易日", "›", -1);
+  stepper.append(older, historyDate, newer);
+  historyHead.append(historyLabel, stepper);
   interactive.appendChild(historyHead);
 
   const historyTrack = document.createElement("div");
@@ -2804,6 +2820,9 @@ function buildRetailPositionPanel(position) {
     const sample = history[index];
     if (!sample) return;
     historyDate.textContent = sample.date;
+    selectedIndex = index;
+    older.disabled = index === history.length - 1;
+    newer.disabled = index === 0;
     for (const key of coreKeys) {
       const state = selectedState(key, sample);
       const refs = meterRefs.get(key);
@@ -2820,7 +2839,10 @@ function buildRetailPositionPanel(position) {
     const shortAction = sample.shortVelocity === null ? "空單資料不足" : sample.shortVelocity >= 0 ? "空單加碼" : "空單回補";
     detail.textContent = `${longAction} ${sample.longVelocity === null ? "" : formatSignedPercent(sample.longVelocity)}；${shortAction} ${sample.shortVelocity === null ? "" : formatSignedPercent(sample.shortVelocity)}。水位為多單 ${renderValue(sample.longShare, "0.0%")}／空單 ${renderValue(sample.shortShare, "0.0%")} 。`;
     inventoryValues.textContent = `多 ${renderValue(sample.equivalentLong, "#,##0.0")}｜空 ${renderValue(sample.equivalentShort, "#,##0.0")}｜淨 ${renderValue(sample.equivalentLong - sample.equivalentShort, "#,##0.0")} 口`;
-    points.forEach((point, pointIndex) => point.classList.toggle("is-active", pointIndex === index));
+    points.forEach((point, pointIndex) => {
+      point.classList.toggle("is-active", pointIndex === index);
+      point.tabIndex = pointIndex === index ? 0 : -1;
+    });
   };
 
   history.slice().reverse().forEach((sample, reverseIndex) => {
@@ -2831,7 +2853,14 @@ function buildRetailPositionPanel(position) {
     point.style.setProperty("--point-height", `${Math.round(18 + sample.longShare * 70)}%`);
     point.setAttribute("aria-label", `${sample.date}，多單占比 ${renderValue(sample.longShare, "0.0%")}`);
     point.title = `${sample.date}｜多 ${renderValue(sample.longShare, "0.0%")}｜空 ${renderValue(sample.shortShare, "0.0%")}`;
-    point.addEventListener("pointerenter", () => updateSelected(index));
+    point.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") updateSelected(index);
+    });
+    point.addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      points.get(index + (event.key === "ArrowLeft" ? 1 : -1))?.focus();
+    });
     point.addEventListener("focus", () => updateSelected(index));
     point.addEventListener("click", () => updateSelected(index));
     historyTrack.appendChild(point);
@@ -2841,7 +2870,7 @@ function buildRetailPositionPanel(position) {
 
   const note = document.createElement("p");
   note.className = "retail-position-note";
-  note.textContent = `移動游標至軌跡任一日，可同步查看當日四項結構。水位以等值多空持倉占比計算，速度以等值多空單日變動率的絕對強度排名；結算日已排除到期契約。顏色只用於辨識部位與變化，不是方向建議。`;
+  note.textContent = `藍色為多單，橘色為空單，正負號表示增減，不代表行情方向。點選柱狀圖或用日期兩側的箭頭切換交易日。水位以等值多空持倉占比計算，速度以等值多空單日變動率的絕對強度排名；結算日已排除到期契約。`;
   panel.appendChild(note);
   return panel;
 }
