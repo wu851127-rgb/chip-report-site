@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
-    <link rel="stylesheet" href="./styles.css?v=reading-1" />
-    <link rel="stylesheet" href="./taiex.css?v=6" />
+    <link rel="stylesheet" href="./styles.css?v=reading-2" />
+    <link rel="stylesheet" href="./taiex.css?v=7" />
   </head>
   <body>
     <div class="shell">
@@ -96,10 +96,10 @@
             <details id="strategyDetails" class="strategy-details">
               <summary>
                 <span>完整判讀與證據</span>
-                <small>展開閱讀</small>
+                <small class="read-open">展開閱讀</small><small class="read-close">收合全文</small>
               </summary>
               <div class="strategy-details-content">
-                <h3 class="strategy-title">完整判讀</h3>
+                <nav id="deskSections" aria-label="完整判讀段落"></nav>
                 <div id="strategyBody" class="strategy-body"></div>
               </div>
             </details>
@@ -157,6 +157,7 @@
       <p class="trend-tooltip-reading"></p>
     </aside>
 
-    <script type="module" src="./app.js?v=reading-1"></script>
+    <button id="returnToDesk" type="button" hidden>↑ 返回判讀位置</button>
+    <script type="module" src="./app.js?v=reading-2"></script>
   </body>
 </html>

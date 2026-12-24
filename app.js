@@ -840,7 +840,7 @@ function buildDirectionalOutlook(strategy, reportDate = null) {
 }
 
 function buildDecisionSummary(strategy, reportDate = null) {
-  const blocks = new Map((strategy.blocks ?? []).map((block) => [block.label, block]));
+  const blocks = new Map((strategy.blocks ?? []).map((block) => [deskKey(block.label), block]));
   const explicit = strategy.summary ?? {};
   const fromBlock = (label, fallback) => firstSentence(blocks.get(label)?.text, fallback);
   const archetype = explicit.archetype || strategy.flag
@@ -1253,14 +1253,19 @@ function stylizeStrategyBody(body, tone) {
   return sentences.join("");
 }
 
+function deskKey(label) {
+  return String(label ?? "").split(/[｜：:|]/, 1)[0].trim();
+}
+
 function renderStrategyBlocks(blocks, tone) {
   return blocks
     .filter((block) => block && block.text)
     .map((block, index) => {
       const label = escapeHtml(block.label ?? "");
       const bodyHtml = stylizeStrategyBody(block.text, index === 0 ? tone : "neutral");
-      const evidenceLinks = deskEvidenceLinks[block.label] ?? [];
-      const relationGroups = strategyBlockRelations[block.label] ?? evidenceLinks.flatMap((link) => link.groups);
+      const key = deskKey(block.label);
+      const evidenceLinks = deskEvidenceLinks[key] ?? [];
+      const relationGroups = strategyBlockRelations[key] ?? evidenceLinks.flatMap((link) => link.groups);
       const relationAttribute = relationGroups.length ? ` data-relation-groups="${relationGroups.join(" ")}"` : "";
       const linksHtml = evidenceLinks.length === 0
         ? ""
@@ -1274,7 +1279,7 @@ function renderStrategyBlocks(blocks, tone) {
           </div>
         `;
       return `
-        <section class="strategy-block"${relationAttribute}>
+        <section class="strategy-block" tabindex="-1" id="desk-section-${index}"${relationAttribute}>
           <div class="strategy-block-head">${label}</div>
           <div class="strategy-block-body">
             <div class="strategy-bullet"></div>
@@ -1287,6 +1292,7 @@ function renderStrategyBlocks(blocks, tone) {
 }
 
 const deskEvidenceLinks = {
+  "散戶": [{label:"散戶位階", groups:["retail-long","retail-short"]}],
   "支持證據": [
     { label: "外資期貨", groups: ["foreign-flow"] },
     { label: "CALL／PUT", groups: ["foreign-call", "foreign-put"] },
@@ -1315,11 +1321,14 @@ const strategyBlockRelations = {
 function bindDeskEvidenceLinks() {
   els.strategyBody.querySelectorAll(".strategy-block[data-relation-groups]").forEach(bindResearchRelationInteraction);
   els.strategyBody.querySelectorAll(".strategy-evidence-link").forEach((button) => {
-    button.addEventListener("click", () => jumpToResearchEvidence(nodeRelationGroups(button)));
+    button.addEventListener("click", () => jumpToResearchEvidence(nodeRelationGroups(button), button));
   });
 }
 
-function jumpToResearchEvidence(groups) {
+const returnToDesk = document.querySelector("#returnToDesk");
+const scrollBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+let evidenceTimer;
+function jumpToResearchEvidence(groups, origin) {
   hideCardTooltip();
   setRelationActivity(groups);
   const activeView = document.querySelector(".view.is-active");
@@ -1327,10 +1336,25 @@ function jumpToResearchEvidence(groups) {
     ...(activeView?.querySelectorAll(".card[data-relation-groups], .retail-position-panel[data-relation-groups]") ?? []),
     ...document.querySelectorAll(".option-contour-panel[data-relation-groups], .sc-pressure-panel[data-relation-groups]"),
   ];
-  const target = candidates.find((node) => nodeRelationGroups(node).some((group) => groups.includes(group)));
+  const matches = candidates.filter(node => nodeRelationGroups(node).some(group => groups.includes(group)));
+  const specific = groups[0]?.startsWith("retail-") ? ".retail-position-panel" :
+    ["foreign-call","foreign-put"].includes(groups[0]) ? ".option-contour-panel" : null;
+  const target = (specific && matches.find(node=>node.matches(specific))) || matches[0];
+  if (origin && target) {
+    const offset = origin.getBoundingClientRect().top;
+    returnToDesk.hidden = false;
+    returnToDesk.onclick = () => {
+      returnToDesk.hidden = true;
+      if (!origin.isConnected) return;
+      origin.focus({preventScroll:true});
+      window.scrollBy({top:origin.getBoundingClientRect().top-offset, behavior:scrollBehavior()});
+    };
+  }
+  window.clearTimeout(evidenceTimer);
+  document.querySelectorAll(".relation-jump").forEach(node => node.classList.remove("relation-jump"));
   target?.classList.add("relation-jump");
-  target?.scrollIntoView({ behavior: "smooth", block: "center" });
-  window.setTimeout(() => {
+  target?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+  evidenceTimer = window.setTimeout(() => {
     document.querySelectorAll(".relation-jump").forEach((node) => node.classList.remove("relation-jump"));
     clearRelationActivity();
   }, 2200);
@@ -1339,14 +1363,9 @@ function jumpToResearchEvidence(groups) {
 function mergeStrategyBlocks(baseBlocks, overrideBlocks) {
   if (!Array.isArray(overrideBlocks) || overrideBlocks.length === 0) return baseBlocks;
 
-  const overridesByLabel = new Map(
-    overrideBlocks
-      .filter((block) => block?.label && block?.text)
-      .map((block) => [block.label, block])
-  );
-  const merged = baseBlocks.map((block) => overridesByLabel.get(block.label) ?? block);
-  const knownLabels = new Set(baseBlocks.map((block) => block.label));
-  return merged.concat(overrideBlocks.filter((block) => block?.label && !knownLabels.has(block.label)));
+  const authored = overrideBlocks.filter(block => block?.label && block?.text);
+  const keys = new Set(authored.map(block => deskKey(block.label)));
+  return authored.concat(baseBlocks.filter(block => !keys.has(deskKey(block.label))));
 }
 
 function uniqueStrings(values) {
@@ -2020,6 +2039,8 @@ function buildStrategyView(report, historyReports = [], researchFramework = null
 }
 
 function renderStrategy(report, historyReports = []) {
+  returnToDesk.hidden = true;
+  returnToDesk.onclick = null;
   const calculatedStrategy = buildStrategyView(report, historyReports, state.researchFramework);
   const dateOverride = state.deskViewOverrides?.[report.date];
   // Keep the full calculated framework and replace only the verified date-specific blocks.
@@ -2090,7 +2111,7 @@ function renderStrategy(report, historyReports = []) {
     anchor.textContent = "查核資料";
     anchor.setAttribute("aria-label", `${item.label}：查看對應資料`);
     anchor.dataset.relationGroups = item.relationGroups.join(" ");
-    anchor.addEventListener("click", () => jumpToResearchEvidence(item.relationGroups));
+    anchor.addEventListener("click", () => jumpToResearchEvidence(item.relationGroups, anchor));
     bindResearchRelationInteraction(anchor);
     node.append(label);
     if (item.outlook?.assessed) {
@@ -2108,7 +2129,21 @@ function renderStrategy(report, historyReports = []) {
   const reviewNotice = outlook.reviewType === "retrospective"
     ? `<p class="strategy-review-notice" role="note">歷史重評${outlook.reviewedAt ? `｜${escapeHtml(outlook.reviewedAt)}` : ""}：以現行框架重讀截至 ${escapeHtml(report.date)} 的資料，非當時已發布的即時預測。上方摘要對應綜合方向，下方保留既有情境研究內文。</p>`
     : "";
-  els.strategyBody.innerHTML = reviewNotice + renderStrategyBlocks(blocks.filter((block) => block.label !== "主命題"), strategy.tone);
+  const readable = blocks.filter(block => block?.text);
+  const nav = document.querySelector("#deskSections");
+  nav.replaceChildren();
+  readable.forEach((block, i) => {
+    const link = document.createElement("button");
+    link.type = "button";
+    link.textContent = deskKey(block.label);
+    link.onclick = () => {
+      const section = document.getElementById("desk-section-" + i);
+      section.focus({preventScroll:true});
+      section.scrollIntoView({behavior:scrollBehavior(), block:"start"});
+    };
+    nav.appendChild(link);
+  });
+  els.strategyBody.innerHTML = reviewNotice + renderStrategyBlocks(readable, strategy.tone);
   bindDeskEvidenceLinks();
   return strategy;
 }
@@ -3340,6 +3375,7 @@ function renderHeroTitle(title) {
 function bindTabs() {
   els.tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
+      returnToDesk.hidden = true;
       els.tabs.forEach((item) => item.classList.toggle("is-active", item === tab));
       const next = tab.dataset.tab;
       Object.entries(els.views).forEach(([name, view]) => {
@@ -3453,7 +3489,7 @@ function showPriceDate(date, latestQuote = null) {
   if(state.index) renderStatus(state.index,state.currentDate);
 }
 
-import("./taiex.js?v=8").then(({ createChart }) => {
+import("./taiex.js?v=9").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
     fetchJson, selectReport, onPriceDate:showPriceDate,
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),
