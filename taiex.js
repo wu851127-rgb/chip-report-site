@@ -79,7 +79,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
         <span data-tx="date"></span>
         <span>開 <b data-tx="open"></b></span><span>高 <b data-tx="high"></b></span>
         <span>低 <b data-tx="low"></b></span><span>收 <b data-tx="last"></b></span>
-        <span>成交 <b data-tx="amount"></b> 億</span>
+      <span>成交 <b data-tx="amount"></b><span class="tx-amount-unit"> 億</span></span>
       </div>
       <div class="tx-plot" tabindex="0" role="slider" aria-label="K 線日期，左右鍵移動，Enter 切換報表，Esc 取消預覽" aria-valuemin="1"></div>
       <div class="tx-asof" data-tx="asof"></div>
@@ -128,6 +128,8 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       rank:row.rank==null?"樣本不足":num(row.rank,1)+"%", bias:bias.label,
       status:pending?"載入 "+pending.date+"…":(locked?"已選取 ":"報表 ")+reportDate,
     };
+    root.classList.toggle("tx-price-only", !!row.priceOnly);
+    root.classList.toggle("tx-no-amount", row.turnover == null);
     if(row.priceOnly) {
       for(const key of Object.keys(chips)) values[key]="待更新";
       values.date="行情 "+row.date.replaceAll("-","/");
@@ -469,6 +471,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       )) throw new Error("Invalid TAIEX series");
       history=Array.isArray(data.history)?data.history:[];
       rows=data.rows.filter(d=>dates.has(d.date));
+      onPriceDate(null,rows.at(-1)?.date);
       appendPrices(extra);
     } catch(error) {
       if(revision!==generation) return;

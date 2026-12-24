@@ -12,6 +12,8 @@
   font:600 12px var(--mono);color:#abe8fc;cursor:pointer;text-align:left;
 }
 .price-link:hover,.price-link:focus-visible {background:#204660;color:#fff}
+#priceJump:not([hidden]) {width:auto;margin:0;padding:6px 8px}
+#priceDate[hidden],.tx-no-amount .tx-amount-unit {display:none}
 #taiex {scroll-margin-top:105px}
 .tx {
   min-width:0;
@@ -75,7 +77,7 @@
 .tx-chips div:first-child {border:none}
 .tx-chips dt {font-size:11px}
 .tx-chips dd {margin:4px 0 0;font:600 14px var(--mono);color:#e4edf6}
-.tx-chips div:nth-child(-n+4) dd::after {content:"口";margin-left:3px;font-size:10px;color:var(--muted)}
+.tx:not(.tx-price-only) .tx-chips div:nth-child(-n+4) dd::after {content:"口";margin-left:3px;font-size:10px;color:var(--muted)}
 .tx-foot {gap:5px;font-size:11px}
 .content.is-snapshot-loading .view.is-active > .tx {
   opacity:1;

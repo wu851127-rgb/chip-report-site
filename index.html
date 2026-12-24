@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
     <link rel="stylesheet" href="./styles.css?v=20261026-market-maintenance" />
-    <link rel="stylesheet" href="./taiex.css?v=4" />
+    <link rel="stylesheet" href="./taiex.css?v=5" />
   </head>
   <body>
     <div class="shell">
@@ -50,20 +50,24 @@
           <div class="hero-side">
             <div class="status-panel">
               <div class="status-row">
-                <span class="status-label">最新籌碼日期</span>
+                <span class="status-label">最新行情</span>
+                <span id="priceDate" class="status-value">—</span>
+                <button id="priceJump" class="price-link" type="button" hidden></button>
+              </div>
+              <div class="status-row">
+                <span class="status-label">最新正式籌碼</span>
                 <span id="statusLatestDate" class="status-value">—</span>
               </div>
-              <button id="priceJump" class="price-link" type="button" hidden></button>
               <div class="status-row">
-                <span class="status-label">快照更新時間</span>
+                <span class="status-label">籌碼更新時間</span>
                 <span id="statusGeneratedAt" class="status-value">—</span>
               </div>
               <div class="status-row">
-                <span class="status-label">今日整理狀態</span>
+                <span class="status-label">發布狀態</span>
                 <span id="statusToday" class="status-pill">檢查中</span>
               </div>
             </div>
-            <a id="downloadLink" class="download-link" href="#" target="_blank" rel="noreferrer">下載當日 Excel</a>
+            <a id="downloadLink" class="download-link" target="_blank" rel="noreferrer">載入報表中</a>
           </div>
         </section>
 
@@ -153,6 +157,6 @@
       <p class="trend-tooltip-reading"></p>
     </aside>
 
-    <script type="module" src="./app.js?v=taiex-pan"></script>
+    <script type="module" src="./app.js?v=dual-date-1"></script>
   </body>
 </html>

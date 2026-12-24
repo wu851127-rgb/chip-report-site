@@ -824,11 +824,14 @@ function buildDirectionalOutlook(strategy, reportDate = null) {
     return { assessed: false, bias: "unassessed", label: "方向未評估", tone: "neutral" };
   }
   // Risk level and research archetype are not substitutes for an authored bias.
+  const qualifier = outlook.qualifier.trim();
+  const prefix = outlook.bias === "neutral" ? /^(?:中性觀察|短線中性)(?:[，,：:｜|\s]+|$)/
+    : new RegExp("^" + direction.label + "(?:[，,：:｜|\\s]+|$)");
   return {
     assessed: true,
     bias: outlook.bias,
     ...direction,
-    qualifier: outlook.qualifier.trim(),
+    qualifier: qualifier.replace(prefix, "").trim() || outlook.horizon.trim(),
     horizon: outlook.horizon.trim(),
     reason: outlook.reason.trim(),
     reviewType: outlook.reviewType === "retrospective" ? "retrospective" : null,
@@ -3079,21 +3082,26 @@ function renderHistory(index) {
   }
 }
 
-function renderStatus(index, currentDate) {
+function renderStatus(index) {
   els.statusLatestDate.textContent = index.latestDate ?? "—";
   els.statusGeneratedAt.textContent = formatTaipeiTime(index.generatedAt);
 
+  const now = new Date();
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Taipei",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date());
+  }).format(now);
 
-  const ok = currentDate === today;
-  els.statusToday.textContent = ok ? "已更新" : state.priceDate===today ? "日 K 已更新，籌碼待更新" : "非今日";
+  const ok = index.latestDate === today;
+  const waiting = state.priceDate > index.latestDate;
+  els.statusToday.textContent = ok ? "今日籌碼已發布" : waiting
+    ? (state.priceDate === today && now.toLocaleTimeString("en-GB", {timeZone:"Asia/Taipei"}) < "22:30:00"
+      ? "籌碼預計 22:30 開始整理" : "行情已更新，籌碼待發布")
+    : "最近一期已發布";
   els.statusToday.classList.toggle("is-good", ok);
-  els.statusToday.classList.toggle("is-warn", !ok);
+  els.statusToday.classList.toggle("is-warn", waiting);
 }
 
 async function fetchJson(path, { timeoutMs = 0 } = {}) {
@@ -3202,6 +3210,7 @@ async function loadReport(date, updateQuery = true, { revision = ++state.loadRev
   els.heroSubtitle.textContent = report.dashboard.subtitle ?? "";
   els.dashboardSummary.textContent = report.dashboard.summary ?? "";
   els.downloadLink.href = report.xlsxHref ?? "#";
+  els.downloadLink.textContent = `下載 ${date} Excel`;
 
   const strategy = renderStrategy(report, historyReports);
   const optionContour = buildOptionContourSnapshot(historyReports);
@@ -3366,7 +3375,10 @@ async function checkPublication() {
 }
 
 els.refreshButton.addEventListener("click", refreshReports);
-window.setInterval(checkPublication, 60000);
+window.setInterval(() => {
+  if (!document.hidden && state.index) renderStatus(state.index);
+  checkPublication();
+}, 60000);
 document.addEventListener("visibilitychange", checkPublication);
 window.addEventListener("online", checkPublication);
 els.retryReportButton.addEventListener("click", () => {
@@ -3393,14 +3405,17 @@ els.historyToggleButton.addEventListener("click", () => {
 
 if (window.matchMedia("(max-width: 1024px)").matches) setHistoryCollapsed(true);
 
-function showPriceDate(date) {
+function showPriceDate(date, latestQuote = null) {
   state.priceDate=date;
+  const price=document.querySelector("#priceDate");
+  price.textContent=latestQuote ?? "—";
+  price.hidden=!!date;
   const entry=document.querySelector("#priceSnapshot");
   const jump=document.querySelector("#priceJump");
   entry.hidden=jump.hidden=!date;
   if(date) {
     entry.textContent=date.slice(5).replace("-","/")+"　日 K｜籌碼待更新";
-    jump.textContent="查看最新日 K　"+date;
+    jump.textContent=date+"　查看日 K";
     entry.onclick=jump.onclick=()=>{
       document.querySelector('[data-tab="dashboard"]').click();
       state.dailyChart.openPrice();
@@ -3409,7 +3424,7 @@ function showPriceDate(date) {
   if(state.index) renderStatus(state.index,state.currentDate);
 }
 
-import("./taiex.js?v=7").then(({ createChart }) => {
+import("./taiex.js?v=8").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
     fetchJson, selectReport, onPriceDate:showPriceDate,
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),
