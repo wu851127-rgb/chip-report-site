@@ -86,7 +86,7 @@ export function candles(rows, history, unit, adjusted) {
   return bars;
 }
 
-export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
+export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate,previewDate,lockDate}) {
   root.innerHTML = `
     <div class="tx-head">
       <h2><span>TAIEX</span>加權指數 <small>日 K</small></h2>
@@ -358,7 +358,8 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   }
 
   function show(date) {
-    preview=date;
+    previewDate?.(date);
+    preview=date ?? linkedBar;
     update();
   }
   function hit(clientX) {
@@ -376,6 +377,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
         if(next!==left) {
           setView(next);
           preview=hit(pointer.x);
+          previewDate?.(preview);
           draw();
           return;
         }
@@ -437,7 +439,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       else {
         plot.focus({preventScroll:true});
         show(date);
-        choose(date);
+        if(!lockDate?.(date)) choose(date);
       }
     }
   });
@@ -492,6 +494,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       clearPointer();
       const next=clamp(moves[e.key],0,series.length-1);
       preview=series[next].date;
+      previewDate?.(preview);
       if(!isVisible(next)) {
         setView(next<firstVisible()?next:next+1-count());
         draw();
@@ -501,7 +504,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       if(dialog.open) dialog.close();
       else {clearPointer(); locked=null; show(null);}
     }
-    else if(e.key==="Enter" || e.key===" ") choose(active());
+    else if(e.key==="Enter" || e.key===" ") { if(!lockDate?.(active())) choose(active()); }
     else return;
     e.preventDefault();
   });
@@ -632,7 +635,14 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   }
   $(".tx-error button").onclick=load;
   new ResizeObserver(draw).observe(plot);
-  return {appendPrices, async openPrice() {
+  let linkedBar=null;
+  return {appendPrices, studyAt(date) {
+    linkedBar=date ? view.find(d=>d.date===date || (d.start && d.start<=date && date<=d.date))?.date : null;
+    if(!gesture && !pointer && view.length) {
+      preview=linkedBar;
+      update();
+    }
+  }, async openPrice() {
     if(!rows.at(-1)?.priceOnly) return;
     unit="日";
     days=60;
@@ -645,6 +655,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     plot.focus({preventScroll:true});
   },sync(nextIndex,date) {
     const request=pending?.date===date?pending:null;
+    linkedBar=null;
     replay=!request?.latest && date<nextIndex.latestDate;
     reportDate=date;
     selected=request?.selected ?? date;

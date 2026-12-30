@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
-    <link rel="stylesheet" href="./styles.css?v=reading-4" />
+    <link rel="stylesheet" href="./styles.css?v=study-1" />
     <link rel="stylesheet" href="./taiex.css?v=8" />
   </head>
   <body>
@@ -84,6 +84,25 @@
           <button class="tab" data-tab="detail" type="button">選擇權細項</button>
         </section>
 
+        <div class="study-tools" hidden>
+          <button id="linkDates" aria-pressed="false">交易日聯動</button>
+          <label>比較基準 <select id="baseline">
+            <option value="">不比較</option><option value="1">前一交易日</option>
+            <option value="5">五個交易日前</option><option value="settle">上次結算日</option>
+            <option value="custom">自訂日期</option>
+          </select></label>
+          <select id="pastDate" aria-label="自訂基準交易日" hidden></select>
+          <label id="emphasis" hidden><input type="checkbox"> 聚焦大幅變化</label>
+          <small id="compareNote" role="status"></small>
+        </div>
+        <aside id="focusRail" hidden aria-label="精簡決策列">
+          <div><time></time><strong></strong><small></small><button id="pinFocus" aria-expanded="false">展開</button><button id="railDesk">判讀</button></div>
+          <section hidden></section>
+        </aside>
+        <aside id="dateLens" hidden aria-label="交易日研究游標">
+          <button id="stopLens" aria-label="退出交易日聯動">退出聯動</button>
+          <strong></strong><div></div>
+        </aside>
         <section id="dashboardView" class="view is-active">
           <section id="marketPulse" class="market-pulse" hidden aria-label="Market Pulse 決策列"></section>
           <aside id="decisionFocus" class="decision-focus" hidden aria-label="當日決策焦點"></aside>
@@ -180,6 +199,6 @@
         <div id="readerQuote"></div>
       </div>
     </dialog>
-    <script type="module" src="./app.js?v=reading-4"></script>
+    <script type="module" src="./app.js?v=study-1"></script>
   </body>
 </html>

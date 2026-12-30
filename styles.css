@@ -3138,3 +3138,71 @@ html:has(#researchReader[open]) { overflow:hidden; }
   #researchReader #deskSections button {padding:6px; background:var(--action-bg)}
   #researchReader .strategy-body {font-size:17px}
 }
+
+/* Research controls and low-density summary. */
+.study-tools, #focusRail > div {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px;
+  color:var(--muted); font:600 13px/1.5 var(--reading-font);
+}
+.study-tools { margin:0 0 14px; }
+.study-tools[hidden], .study-tools [hidden], #focusRail[hidden], #dateLens[hidden] {display:none}
+.study-tools label:not([hidden]) {display:flex;align-items:center;gap:6px}
+.study-tools :is(button,select),#dateLens button,#focusRail button {
+  padding:6px 10px; min-height:36px; border:1px solid var(--action-line);
+  border-radius:4px; background:#101f30; color:var(--action); font:inherit; cursor:pointer;
+}
+.study-tools button[aria-pressed=true], #focusRail button[aria-expanded=true] {background:var(--action);color:#081421}
+#compareNote:not(:empty) {flex-basis:100%;font-size:13px;color:var(--text)}
+.study-diff {margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font:500 13px/1.55 var(--mono);color:#c2d5e4;overflow-wrap:anywhere}
+[data-major=true] .study-diff {color:var(--text);font-weight:800}
+.study-muted:not(:hover,:focus-within,.relation-active,.relation-jump) {opacity:.63}
+#focusRail, #dateLens {
+  position:fixed; z-index:19; background:#0c1928fa; color:var(--text);
+  border:1px solid var(--action-line); box-shadow:0 10px 22px #0005; border-radius:6px;
+}
+#focusRail {top:6px;padding:8px 12px}
+#focusRail time {font-family:var(--mono)}
+#focusRail small {max-width:33%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+@media(max-width:1150px){#focusRail small{display:none}}
+#focusRail strong {flex:1;min-width:0;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
+#focusRail section:not([hidden]) {display:grid;grid-template-columns:1.4fr 1fr 1fr;max-height:45dvh;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
+#dateLens {bottom:12px;left:50%;transform:translateX(-50%);width:min(96%,960px);padding:10px 14px;font:13px/1.65 var(--mono)}
+#dateLens strong {color:var(--action)}
+#dateLens button {float:right;margin-left:10px}
+body:has(#dateLens:not([hidden])) {padding-bottom:155px}
+body:has(#dateLens:not([hidden])) #returnToDesk {bottom:170px}
+.decision-focus {position:static}
+html {scroll-padding-top:74px}
+#strategyPanel,.tx,.trend-strip-panel {scroll-margin-top:4px}
+.strategy-block {scroll-margin-top:12px}
+.market-pulse-grid {gap:0}
+.market-pulse-grid .market-pulse-cell:not(.relation-active) {border:0;background:none;box-shadow:none}
+.market-pulse-grid .market-pulse-cell {padding:10px 14px;position:relative}
+.market-pulse-grid .market-pulse-cell + .market-pulse-cell:not(.relation-active) {border-left:1px solid var(--line)}
+.market-pulse-grid .market-pulse-tag {border:0;padding:0}
+.market-pulse-cell > strong {font:750 clamp(19px,1.6vw,26px)/1.32 var(--mono);letter-spacing:-.045em}
+.market-pulse-cell:last-child > strong {font-size:clamp(16px,1.3vw,21px)}
+.figure-decimal {opacity:.83}
+.figure-unit {font-size:.72em;font-weight:500;letter-spacing:0;opacity:.85}
+.card:not(.card-alert,.relation-active,:hover,:focus-within) {border-color:transparent;background:#10203466;box-shadow:none}
+.card .card-value {font-size:clamp(20px,1.55vw,24px);line-height:1.2}
+.card-primary .card-value {font-size:clamp(23px,1.95vw,29px)}
+@media(max-width:1210px) {
+  .market-pulse-grid .market-pulse-cell:nth-child(odd):not(.relation-active) {border-left:0}
+  .market-pulse-grid .market-pulse-cell:nth-child(n+3):not(.relation-active) {border-top:1px solid var(--line)}
+}
+@media(max-width:700px) {
+  #focusRail {padding:4px 6px}
+  #focusRail > div {gap:5px;flex-wrap:nowrap}
+  #focusRail time {display:none}
+  #focusRail strong {font-size:13px}
+  #focusRail section:not([hidden]) {display:block}
+  #focusRail button,.study-tools :is(button,select),#dateLens button {min-height:44px;padding-inline:7px}
+  .study-tools {gap:6px}
+  #dateLens {bottom:max(5px,env(safe-area-inset-bottom));padding:7px 10px;font-size:12px}
+  .market-pulse-grid .market-pulse-cell {padding:10px 7px}
+  .market-pulse-grid .market-pulse-cell > strong {font-size:16px}
+}
+@media(max-width:379px) {
+  .market-pulse-grid .market-pulse-cell + .market-pulse-cell:not(.relation-active) {border-left:0;border-top:1px solid var(--line)}
+}

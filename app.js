@@ -63,6 +63,19 @@ function countDecimalsFromFormat(numFmt) {
   return match ? match[1].length : 0;
 }
 
+function studyDifference(current, prior) {
+  if (!prior || !Number.isFinite(current.value) || !Number.isFinite(prior.value)) return null;
+  const fmt = current.numFmt ?? "";
+  if (fmt !== (prior.numFmt ?? "")) return null;
+  const points = fmt.includes("%") || /位階|漲跌幅\(%\)/.test(current.label);
+  const diff = (current.value - prior.value) * (fmt.includes("%") ? 100 : 1);
+  const digits = fmt.split(".")[1]?.replace(/[^0#]/g, "").length ?? 0;
+  const rounded = Number(diff.toFixed(digits)) || 0;
+  const important = rounded !== 0 && (points ? Math.abs(rounded) >= 5 :
+    prior.value === 0 || Math.abs(diff / prior.value) >= 0.1);
+  return { important, text: formatSignedNumber(rounded, digits) + (points ? " 個百分點" : "") };
+}
+
 function renderValue(value, numFmt = "") {
   if (value === null || value === undefined) return "—";
   if (typeof value === "number") {
@@ -2495,7 +2508,7 @@ function buildShortTrendPanel(historyReports) {
     compareBar.classList.toggle("is-active", isComparing);
     compareCopy.textContent = isComparing
       ? `基準 ${baseline.date.slice(5).replace("-", "/")}｜目前 ${current.date.slice(5).replace("-", "/")}｜右側為相對基準差異`
-      : `視窗 ${rawSamples[0].date.slice(5)} → ${rawSamples.at(-1).date.slice(5)}｜${rawSamples.length} 筆快照、${rawSamples.length - 1} 個交易間隔；點選日期可固定比較基準`;
+      : `視窗 ${rawSamples[0].date.slice(5)} → ${rawSamples.at(-1).date.slice(5)}｜${rawSamples.length} 筆快照、${rawSamples.length - 1} 個交易間隔；${state.study?.enabled ? "點選日期鎖定聯動" : "點選日期可固定比較基準"}`;
     clearCompare.hidden = !isComparing;
     dateNodes.forEach((node, index) => node.classList.toggle("is-reference", index === comparisonIndex));
     refs.forEach((ref) => {
@@ -2540,6 +2553,7 @@ function buildShortTrendPanel(historyReports) {
     const node = document.createElement("button");
     node.type = "button";
     node.className = "trend-strip-date-node";
+    node.dataset.studyDate = sample.date;
     node.setAttribute("aria-label", `切換至 ${sample.date}；點選可固定為比較基準`);
     node.setAttribute("aria-pressed", "false");
     node.innerHTML = `<i aria-hidden="true"></i><span>${sample.date.slice(5).replace("-", "/")}</span>`;
@@ -2548,6 +2562,7 @@ function buildShortTrendPanel(historyReports) {
     node.addEventListener("focus", selectDate);
     node.addEventListener("click", () => {
       updateSelected(index);
+      if (state.study?.enabled) return;
       comparisonIndex = comparisonIndex === index ? null : index;
       updateComparison();
     });
@@ -2625,6 +2640,7 @@ function buildShortTrendPanel(historyReports) {
       dot.setAttribute("r", "3.2");
       dot.setAttribute("tabindex", "0");
       dot.setAttribute("role", "button");
+      dot.dataset.studyDate = rawSamples[index].date;
       dot.setAttribute("aria-label", `${rawSamples[index].date} ${definition.label} ${renderValue(item, definition.numFmt)}`);
       dot.addEventListener("focus", () => {
         updateSelected(index);
@@ -2672,6 +2688,12 @@ function buildShortTrendPanel(historyReports) {
     comparisonIndex = null;
     updateComparison();
   });
+  panel.studyAt = date => {
+    const at = rawSamples.findIndex(s => s.date === date);
+    if (!updateSelected(at < 0 ? rawSamples.length - 1 : at)) updateComparison();
+    selectedDate.textContent = date && at < 0 ? "超出五日範圍｜顯示 "+rawSamples.at(-1).date
+      : rawSamples[activeIndex].date+"｜"+rawSamples.length+" 日節點交叉比對";
+  };
   updateSelected(rawSamples.length - 1);
   return panel;
 }
@@ -2703,6 +2725,7 @@ function buildCard(card, sectionTitle = "") {
   node.querySelector(".card-label").textContent = card.label ?? "";
   node.querySelector(".card-value").textContent = renderValue(card.value, card.numFmt ?? "");
   node.querySelector(".card-note").textContent = card.note ?? "";
+  node.studyCard = { ...card, section: sectionTitle };
   bindCardInteraction(node, card, sectionTitle);
   return node;
 }
@@ -2917,6 +2940,7 @@ function buildRetailPositionPanel(position) {
     const point = document.createElement("button");
     point.type = "button";
     point.className = "retail-history-point";
+    point.dataset.studyDate = sample.date;
     point.style.setProperty("--point-height", `${Math.round(18 + sample.longShare * 70)}%`);
     point.setAttribute("aria-label", `${sample.date}，多單占比 ${renderValue(sample.longShare, "0.0%")}`);
     point.title = `${sample.date}｜多 ${renderValue(sample.longShare, "0.0%")}｜空 ${renderValue(sample.shortShare, "0.0%")}`;
@@ -2933,13 +2957,20 @@ function buildRetailPositionPanel(position) {
     historyTrack.appendChild(point);
     points.set(index, point);
   });
+  historyTrack.studyAt = date => {
+    const i = history.findIndex(s=>s.date===date);
+    if (selectedIndex !== Math.max(0,i)) updateSelected(Math.max(0,i));
+    historyDate.textContent = date && i<0 ? "視窗外 · "+(history[0]?.date ?? "—") : history[selectedIndex]?.date ?? "—";
+  };
   if (history.length) updateSelected(0);
   let touchId = null;
   function scrub(event) {
     if (event.pointerId !== touchId) return;
     const {left, width} = historyTrack.getBoundingClientRect();
     const column = Math.floor((event.clientX - left) * history.length / width);
-    updateSelected(Math.max(0, Math.min(history.length - 1, history.length - 1 - column)));
+    const index = Math.max(0, Math.min(history.length - 1, history.length - 1 - column));
+    updateSelected(index);
+    state.study?.preview(history[index].date);
   }
   historyTrack.addEventListener("pointerdown", event => {
     if (!history.length || !event.isPrimary || event.pointerType === "mouse") return;
@@ -3341,6 +3372,7 @@ async function loadReport(date, updateQuery = true, { revision = ++state.loadRev
   state.historyMonth = dateMonth(date);
   renderHistory(state.index);
   state.dailyChart?.sync(index, date);
+  state.study?.reset(report, trendPanel);
   if (shouldAnimateSnapshot) finishSnapshotTransition();
   } catch (error) {
     if (shouldAnimateSnapshot && revision === state.loadRevision) cancelSnapshotTransition();
@@ -3571,9 +3603,236 @@ function showPriceDate(date, latestQuote = null) {
   if(state.index) renderStatus(state.index,state.currentDate);
 }
 
-import("./taiex.js?v=11").then(({ createChart }) => {
+function refineFigures() {
+  document.querySelectorAll("#heroClose,.card-value,.market-pulse-cell > strong").forEach(el=>{
+    const parts=el.textContent.split(/(\.\d+|%|仟元|口)/g);
+    if(parts.length===1) return;
+    el.replaceChildren(...parts.map((text,i)=>{
+      if(i%2===0) return text;
+      const span=document.createElement("span");
+      span.className=text.startsWith(".")?"figure-decimal":"figure-unit";
+      span.textContent=text;
+      return span;
+    }));
+  });
+}
+
+function setupStudy() {
+  const $ = selector => document.querySelector(selector);
+  const rail = $("#focusRail"), focus = $("#decisionFocus"), pin = $("#pinFocus");
+  const lens = $("#dateLens"), link = $("#linkDates");
+  const baseline = $("#baseline"), past = $("#pastDate"), note = $("#compareNote");
+  const emphasis = $("#emphasis"), filter = emphasis.querySelector("input");
+  let dates = [], report, trend, track, locked, hovered, timer, version = 0, pinned = false;
+  let cells = [], expanded = false;
+  const enabled = () => link.getAttribute("aria-pressed") === "true";
+
+  function expand(value) {
+    expanded = value;
+    rail.querySelector("section").hidden = !value;
+    pin.setAttribute("aria-expanded", String(value));
+    pin.textContent = pinned ? "取消固定" : value ? "固定" : "展開";
+  }
+  function positionRail() {
+    const rect = focus.getBoundingClientRect();
+    const visible = rect.width && rect.bottom < 8;
+    rail.hidden = !visible;
+    if (!visible) return;
+    rail.style.left = rect.left + "px";
+    rail.style.width = rect.width + "px";
+  }
+  window.addEventListener("scroll", positionRail, {passive:true});
+  window.addEventListener("resize", positionRail);
+  new ResizeObserver(positionRail).observe(focus);
+  pin.onclick = () => { pinned = !pinned; expand(pinned); };
+  rail.onpointerenter = e => { if(e.pointerType==="mouse") expand(true); };
+  rail.onpointerleave = () => { if(!pinned) expand(false); };
+  $("#railDesk").onclick = () => {
+    pinned=false;
+    expand(false);
+    focus.querySelector(".decision-focus-open").click();
+  };
+
+  function comparisonCells(source, sections) {
+    const items = new Map();
+    for (const section of sections) for (const card of section.cards) {
+      items.set(section.title + "|" + card.label, card);
+    }
+    const value = label => getReportCardValue(source, label);
+    const long = value("小台+微台等值多單"), short = value("小台+微台等值空單");
+    const pulse = [
+      ["加權指數",value("加權指數"),"#,##0.00","點"],
+      ["期貨淨額",value("外資(大小台)期貨未平倉"),"#,##0","口"],
+      ["BC−SC",value("外資(買)OP未平倉金額"),"#,##0","仟元"],
+      ["多單占比",Number.isFinite(long)&&Number.isFinite(short)&&long+short>0 ? long/(long+short) : null,"0.0%",""],
+    ];
+    pulse.forEach(([label,value,numFmt,unit],i)=>items.set("pulse"+i,{label,value,numFmt,unit}));
+    return items;
+  }
+  function values(source) {
+    return comparisonCells(source, [
+      ...withMarketMaintenance(source.dashboard.sections,source.date,state.marketMaintenance,dates[dates.indexOf(source.date)+1]),
+      ...source.detail.sections,
+    ]);
+  }
+  function dim() {
+    for(const cell of cells) cell.classList.toggle("study-muted", filter.checked && cell.dataset.major==="false");
+  }
+  filter.onchange = dim;
+  async function compare() {
+    const ticket = ++version;
+    const mode = baseline.value;
+    past.hidden = mode !== "custom";
+    emphasis.hidden = true;
+    note.textContent = "";
+    for(const cell of cells) {
+      cell.querySelector(".study-diff")?.remove();
+      cell.classList.remove("study-muted");
+      delete cell.dataset.major;
+    }
+    if(!mode) return;
+    let date = mode==="custom" ? past.value : dates[Number(mode)];
+    if(mode==="settle") date = dates.slice(1,46).find(d=>isSettlementReport(state.reportCache.get(d)));
+    if(!date) {
+      note.textContent = mode==="settle" ? "近期快照無前次結算標記" : "沒有足夠的過往快照";
+      return;
+    }
+    note.textContent = "正在比對 " + date;
+    try {
+      const base = await fetchReport(date);
+      if(ticket!==version) return;
+      const prior = values(base), current = values(report);
+      const span = dates.slice(0,dates.indexOf(date)+1);
+      const settlement = span.some(d=>isSettlementReport(state.reportCache.get(d)));
+      const uncertain = span.some(d=>!state.reportCache.has(d));
+      const warning = settlement ? "含結算日，部位差可能含到期或換月。" : uncertain ? "部分日期未載入，無法排除換月影響。" : "";
+      note.textContent = report.date + " − " + date + " ｜ " + warning + "聚焦門檻：相對基準變動達 10%（零轉非零亦標示），百分比及位階差達 5 個百分點。";
+      emphasis.hidden = false;
+      for(const cell of cells) {
+        const card = cell.studyCard;
+        const key = card ? card.section+"|"+card.label : cell.dataset.pulse;
+        const now = card ?? current.get(key), then = prior.get(key);
+        if(!now || ["日期","結算日"].includes(now.label)) continue;
+        const result = studyDifference(now,then);
+        const line = document.createElement("div");
+        line.className = "study-diff";
+        const unit = now.unit ? " "+now.unit : "";
+        const caption = card ? "" : now.label+" ";
+        line.textContent = result ? caption + "基準 " + renderValue(then.value,then.numFmt) + unit + " ｜ Δ " + result.text + unit : "缺少可比資料";
+        if(result) cell.dataset.major = String(result.important);
+        cell.append(line);
+      }
+      dim();
+    } catch {
+      if(ticket===version) note.textContent = "基準資料讀取失敗，請重新選擇日期。";
+    }
+  }
+  baseline.onchange = past.onchange = compare;
+
+  function lensData(source) {
+    const value = label => getReportCardValue(source,label,{detail:true});
+    const bias = buildDirectionalOutlook(state.deskViewOverrides?.[source.date] ?? {},source.date);
+    const fmt = (label,pattern="#,##0") => renderValue(value(label),pattern);
+    const index = state.index.reports.findIndex(r=>r.date===source.date);
+    const prev = state.reportCache.get(state.index.reports[index+1]?.date);
+    const priorSP = getReportCardValue(prev,"外資SP口數",{detail:true});
+    const sp = value("外資SP口數");
+    const change = Number.isFinite(priorSP) && Number.isFinite(sp) ? "（日差 "+formatSignedNumber(sp-priorSP)+"）" : "";
+    return ["加權 "+fmt("加權指數","#,##0.00"), "期貨 "+fmt("外資(大小台)期貨未平倉")+" 口",
+      "BP "+fmt("外資BP金額")+" 仟元", "SP "+fmt("外資SP口數")+" 口"+change,
+      "散戶多 "+fmt("小台+微台等值多單","#,##0.0")+" 等值口", bias.label].join(" ｜ ");
+  }
+  function displayCursor(date) {
+    clearTimeout(timer);
+    lens.hidden = !enabled();
+    trend?.studyAt(date);
+    track?.studyAt(date);
+    state.dailyChart?.studyAt(date);
+    if(!enabled()) return;
+    const info = lens.querySelector("div");
+    lens.querySelector("strong").textContent = date ? (date===locked?"鎖定 ":"預覽 ")+date+" · 報表 "+report.date : "交易日聯動";
+    if(!date) {info.textContent="移入 K 線、五日節點或散戶柱查看同日資料，點選鎖定，Esc 退出。";return;}
+    if(!state.index.reports.some(entry=>entry.date===date)) {info.textContent="僅有行情，沒有對應籌碼快照";return;}
+    const cached = state.reportCache.get(date);
+    if(cached) { info.textContent=lensData(cached);return; }
+    info.textContent="讀取該日籌碼…";
+    timer=setTimeout(async()=>{
+      const active=()=>enabled() && (hovered ?? locked)===date;
+      try {
+        const source = await fetchReport(date);
+        if(active()) info.textContent=lensData(source);
+      } catch { if(active()) info.textContent="無法讀取該日籌碼"; }
+    },150);
+  }
+  function preview(date) {
+    if(!enabled()) return;
+    hovered = date;
+    displayCursor(date ?? locked);
+  }
+  function lock(date) {
+    if(!enabled()) return false;
+    locked = locked===date ? null : date;
+    preview(null);
+    return true;
+  }
+  function toggle(value) {
+    link.setAttribute("aria-pressed",String(value));
+    const help=$(".tx-help");
+    if(help) help.textContent=value ? "移動預覽 · 點選鎖定 · Esc 退出聯動" : "移動預覽 · 拖曳平移 · 點選切換報表";
+    hovered=locked=null;
+    displayCursor(null);
+  }
+  link.onclick=()=>toggle(!enabled());
+  $("#stopLens").onclick=()=>toggle(false);
+  document.addEventListener("keydown",event=>{
+    if(event.key!=="Escape" || reader.open) return;
+    if(enabled()) toggle(false);
+    if(expanded) {pinned=false;expand(false);}
+  });
+  for(const type of ["pointerover","focusin","click"]) document.addEventListener(type,event=>{
+    if(!enabled()) return;
+    const node=event.target.closest("[data-study-date]");
+    if(!node) return;
+    if(type==="click") lock(node.dataset.studyDate);
+    else preview(node.dataset.studyDate);
+  });
+  return { preview, lock, get enabled(){return enabled();}, reset(source, panel) {
+    refineFigures();
+    report=source;
+    trend=panel;
+    track=$(".retail-history-track");
+    dates=state.index.reports.map(r=>r.date).filter(d=>d<=source.date).sort().reverse();
+    $(".study-tools").hidden=false;
+    const chosen=past.value;
+    past.replaceChildren(...dates.slice(1).map(d=>new Option(d,d)));
+    if(dates.includes(chosen) && chosen!==source.date) past.value=chosen;
+    else if(baseline.value==="custom") baseline.value="";
+    cells=[...document.querySelectorAll(".card")].filter(cell=>cell.studyCard);
+    document.querySelectorAll(".market-pulse-cell").forEach((cell,i)=>{cell.dataset.pulse="pulse"+i;cells.push(cell);});
+    for(const node of [trend,track]) if(node) {
+      node.onpointerleave=()=>preview(null);
+      node.onfocusout=e=>{if(!node.contains(e.relatedTarget)) preview(null);};
+    }
+    toggle(false);
+    rail.querySelector("time").textContent=source.date;
+    rail.querySelector("strong").textContent=focus.querySelector(".decision-direction-label").textContent;
+    const validation = focus.querySelector(".decision-focus-item:last-of-type p")?.textContent;
+    const condition = rail.querySelector("small");
+    condition.textContent = validation ? "驗證｜"+validation : "";
+    condition.title = validation ?? "";
+    rail.querySelector("section").replaceChildren(...Array.from(focus.querySelectorAll(".decision-focus-item"),item=>item.cloneNode(true)));
+    positionRail();
+    compare();
+  }};
+}
+
+state.study = setupStudy();
+
+import("./taiex.js?v=12").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
     fetchJson, selectReport, onPriceDate:showPriceDate,
+    previewDate: date => state.study.preview(date),
+    lockDate: date => state.study.lock(date),
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),
   });
   if (state.index && state.currentDate) state.dailyChart.sync(state.index, state.currentDate);
