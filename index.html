@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
-    <link rel="stylesheet" href="./styles.css?v=study-1" />
+    <link rel="stylesheet" href="./styles.css?v=study-3" />
     <link rel="stylesheet" href="./taiex.css?v=8" />
   </head>
   <body>
@@ -35,6 +35,14 @@
           <button id="retryReportButton" class="report-retry-button" type="button" hidden>重試日期載入</button>
           <label class="history-filter-label" for="historyMonthFilter">選擇月份</label>
           <select id="historyMonthFilter" class="history-month-filter"></select>
+          <select id="eventFilter" class="history-month-filter" aria-label="跨月篩選歷史事件">
+            <option value="">當月全部日期</option>
+            <option value="sp">跨月 · 嚴格 SP</option>
+            <option value="bp">跨月 · BP 高位觀察</option>
+            <option value="retail">跨月 · 散戶占比極端</option>
+            <option value="settle">跨月 · 月結算日</option>
+          </select>
+          <small id="eventRule" hidden></small>
           <button id="priceSnapshot" class="price-link" type="button" hidden></button>
           <nav id="historyList" class="history-list"></nav>
         </div>
@@ -85,6 +93,13 @@
         </section>
 
         <div class="study-tools" hidden>
+          <select id="researchTopic" aria-label="研究證據聚焦">
+            <option value="">研究證據聚焦</option>
+            <option value="bp">外資 BP 高位</option>
+            <option value="sp">嚴格 SP</option>
+            <option value="call">CALL 壓力</option>
+            <option value="retail">散戶多空</option>
+          </select>
           <button id="linkDates" aria-pressed="false">交易日聯動</button>
           <label>比較基準 <select id="baseline">
             <option value="">不比較</option><option value="1">前一交易日</option>
@@ -95,6 +110,10 @@
           <label id="emphasis" hidden><input type="checkbox"> 聚焦大幅變化</label>
           <small id="compareNote" role="status"></small>
         </div>
+        <aside id="topicRail" hidden aria-label="研究證據導覽">
+          <strong aria-live="polite"></strong>
+          <button id="prevProof">上一項</button><button id="nextProof">下一項</button><button id="exitProof">退出</button>
+        </aside>
         <aside id="focusRail" hidden aria-label="精簡決策列">
           <div><time></time><strong></strong><small></small><button id="pinFocus" aria-expanded="false">展開</button><button id="railDesk">判讀</button></div>
           <section hidden></section>
@@ -188,7 +207,10 @@
     <button id="returnToDesk" type="button" hidden>↑ 返回判讀位置</button>
     <dialog id="researchReader" aria-labelledby="readerTitle">
       <header class="reader-tools">
+        <button id="readOlder" aria-label="前一交易日" title="前一交易日（左方向鍵）">‹</button>
         <span id="readerDate"></span>
+        <button id="readNewer" aria-label="後一交易日" title="後一交易日（右方向鍵）">›</button>
+        <small id="readerStatus" role="status"></small>
         <button type="button" id="readerSize" aria-pressed="false">大字</button>
         <button type="button" id="readerClose" autofocus>退出閱讀</button>
         <progress aria-label="閱讀進度" max="100" value="0"></progress>
@@ -199,6 +221,6 @@
         <div id="readerQuote"></div>
       </div>
     </dialog>
-    <script type="module" src="./app.js?v=study-1"></script>
+    <script type="module" src="./app.js?v=study-3"></script>
   </body>
 </html>

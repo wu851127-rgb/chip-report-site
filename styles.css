@@ -3206,3 +3206,45 @@ html {scroll-padding-top:74px}
 @media(max-width:379px) {
   .market-pulse-grid .market-pulse-cell + .market-pulse-cell:not(.relation-active) {border-left:0;border-top:1px solid var(--line)}
 }
+/* Timeline and guided research */
+#eventRule {color:var(--muted); font:12px/1.6 var(--reading-font)}
+.history-item.event-result {grid-template-columns:64px auto minmax(0,1fr);gap:5px}
+.history-item .event-name {color:var(--text);font-size:12px}
+.history-item[aria-current=date] .event-name {color:var(--action)}
+.history-month-filter:disabled {display:none}
+.history-panel:has(#historyMonthFilter:disabled) :is(.history-filter-label,#priceSnapshot) {display:none}
+#topicRail[hidden],.proof-mode #focusRail {display:none}
+#topicRail {
+  display:flex;align-items:center;gap:8px;position:fixed;top:8px;left:50%;
+  transform:translateX(-50%);width:min(94%,780px);padding:8px 14px;
+  background:#0d2032fa;border:1px solid var(--action-line);border-radius:7px;
+  box-shadow:0 7px 28px #0007;z-index:60;color:var(--text);font-size:14px;
+}
+#topicRail strong {margin-right:auto}
+#topicRail button,.proof-launch,#researchReader #readOlder,#researchReader #readNewer {
+  background:var(--action-bg);border:1px solid var(--action-line);border-radius:4px;
+  color:var(--action);padding:8px 12px;cursor:pointer;font:600 14px var(--reading-font);
+}
+.proof-launch {margin-top:12px}
+#topicRail button {flex:none}
+#topicRail button:disabled,.reader-tools button:disabled {opacity:.42;cursor:default}
+.proof-mode .view :is(.card,.strategy-decision-item,.retail-position-panel,.option-contour-panel,.sc-pressure-panel):not(.proof-step,:hover,:focus-within) {opacity:.56}
+.proof-mode .view .proof-step {opacity:1;border-color:var(--action-line)}
+.proof-mode .view .proof-current {outline:2px solid var(--action);outline-offset:3px;box-shadow:0 0 0 6px var(--action-bg)}
+#researchReader #readerDate {margin:0}
+#readerStatus {color:#afc2d3;margin-right:auto;font-size:13px}
+#researchReader :is(#readOlder,#readNewer) {min-width:40px;line-height:1}
+@media(max-width:1024px) {
+  .is-history-collapsed #eventRule {display:none}
+  #topicRail button,.proof-launch,#eventFilter {min-height:44px}
+}
+@media(max-width:680px) {
+  #topicRail {flex-wrap:wrap;gap:4px;padding:6px 10px}
+  #topicRail strong {flex-basis:100%;font-size:13px}
+  #topicRail button {flex:1}
+  .reader-tools {flex-wrap:wrap;gap:4px;justify-content:space-between;padding:6px 8px}
+  #readerStatus {order:5;flex-basis:100%;font-size:12px}
+  #researchReader .reader-tools button {padding:5px 7px;font-size:13px}
+  #researchReader #readerDate {font-size:12px}
+  #researchReader .strategy-block {scroll-margin-top:96px}
+}

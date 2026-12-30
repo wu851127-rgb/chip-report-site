@@ -6,1027 +6,2566 @@
       "date": "2026-12-29",
       "title": "台股盤後籌碼儀表板 2026-12-29",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-29.xlsx",
-      "jsonFile": "2026-12-29.json"
+      "jsonFile": "2026-12-29.json",
+      "timeline": {
+        "change": 904.1,
+        "bp": 15444,
+        "sp": 14952,
+        "amount": 441934,
+        "settlement": false,
+        "long": 72.2,
+        "short": 27.8
+      }
     },
     {
       "date": "2026-12-28",
       "title": "台股盤後籌碼儀表板 2026-12-28",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-28.xlsx",
-      "jsonFile": "2026-12-28.json"
+      "jsonFile": "2026-12-28.json",
+      "timeline": {
+        "change": -169.68,
+        "bp": 7509,
+        "sp": 7534,
+        "amount": 516774,
+        "settlement": false,
+        "long": 70,
+        "short": 30
+      }
     },
     {
       "date": "2026-12-24",
       "title": "台股盤後籌碼儀表板 2026-12-24",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-24.xlsx",
-      "jsonFile": "2026-12-24.json"
+      "jsonFile": "2026-12-24.json",
+      "timeline": {
+        "change": 768.89,
+        "bp": 18124,
+        "sp": 18385,
+        "amount": 545047,
+        "settlement": false,
+        "long": 56.7,
+        "short": 43.3
+      }
     },
     {
       "date": "2026-12-23",
       "title": "台股盤後籌碼儀表板 2026-12-23",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-23.xlsx",
-      "jsonFile": "2026-12-23.json"
+      "jsonFile": "2026-12-23.json",
+      "timeline": {
+        "change": -1396.36,
+        "bp": 11759,
+        "sp": 12021,
+        "amount": 698411,
+        "settlement": false,
+        "long": 50,
+        "short": 50
+      }
     },
     {
       "date": "2026-12-22",
       "title": "台股盤後籌碼儀表板 2026-12-22",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-22.xlsx",
-      "jsonFile": "2026-12-22.json"
+      "jsonFile": "2026-12-22.json",
+      "timeline": {
+        "change": -853.2,
+        "bp": 24843,
+        "sp": 27695,
+        "amount": 649592,
+        "settlement": false,
+        "long": 74.4,
+        "short": 25.6
+      }
     },
     {
       "date": "2026-12-21",
       "title": "台股盤後籌碼儀表板 2026-12-21",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-21.xlsx",
-      "jsonFile": "2026-12-21.json"
+      "jsonFile": "2026-12-21.json",
+      "timeline": {
+        "change": 1083.31,
+        "bp": 15514,
+        "sp": 18257,
+        "amount": 317659,
+        "settlement": false,
+        "long": 52.2,
+        "short": 47.8
+      }
     },
     {
       "date": "2026-12-18",
       "title": "台股盤後籌碼儀表板 2026-12-18",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-18.xlsx",
-      "jsonFile": "2026-12-18.json"
+      "jsonFile": "2026-12-18.json",
+      "timeline": {
+        "change": 170.15,
+        "bp": 11259,
+        "sp": 13252,
+        "amount": 367704,
+        "settlement": false,
+        "long": 70,
+        "short": 30
+      }
     },
     {
       "date": "2026-12-17",
       "title": "台股盤後籌碼儀表板 2026-12-17",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-17.xlsx",
-      "jsonFile": "2026-12-17.json"
+      "jsonFile": "2026-12-17.json",
+      "timeline": {
+        "change": 1400.71,
+        "bp": 13390,
+        "sp": 14779,
+        "amount": 347011,
+        "settlement": false,
+        "long": 43.3,
+        "short": 56.7
+      }
     },
     {
       "date": "2026-12-16",
       "title": "台股盤後籌碼儀表板 2026-12-16",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-16.xlsx",
-      "jsonFile": "2026-12-16.json"
+      "jsonFile": "2026-12-16.json",
+      "timeline": {
+        "change": 764.46,
+        "bp": 6314,
+        "sp": 7382,
+        "amount": 428218,
+        "settlement": true,
+        "long": 65.6,
+        "short": 34.4
+      }
     },
     {
       "date": "2026-12-15",
       "title": "台股盤後籌碼儀表板 2026-12-15",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-15.xlsx",
-      "jsonFile": "2026-12-15.json"
+      "jsonFile": "2026-12-15.json",
+      "timeline": {
+        "change": -926.11,
+        "bp": 27895,
+        "sp": 27776,
+        "amount": 4527552,
+        "settlement": false,
+        "long": 45.6,
+        "short": 54.4
+      }
     },
     {
       "date": "2026-12-14",
       "title": "台股盤後籌碼儀表板 2026-12-14",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-14.xlsx",
-      "jsonFile": "2026-12-14.json"
+      "jsonFile": "2026-12-14.json",
+      "timeline": {
+        "change": 213.78,
+        "bp": 22624,
+        "sp": 22408,
+        "amount": 3680472,
+        "settlement": false,
+        "long": 30,
+        "short": 70
+      }
     },
     {
       "date": "2026-12-11",
       "title": "台股盤後籌碼儀表板 2026-12-11",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-11.xlsx",
-      "jsonFile": "2026-12-11.json"
+      "jsonFile": "2026-12-11.json",
+      "timeline": {
+        "change": -2065.73,
+        "bp": 19306,
+        "sp": 17427,
+        "amount": 4078416,
+        "settlement": false,
+        "long": 36.7,
+        "short": 63.3
+      }
     },
     {
       "date": "2026-12-10",
       "title": "台股盤後籌碼儀表板 2026-12-10",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-10.xlsx",
-      "jsonFile": "2026-12-10.json"
+      "jsonFile": "2026-12-10.json",
+      "timeline": {
+        "change": 246.83,
+        "bp": 22415,
+        "sp": 21088,
+        "amount": 2881025,
+        "settlement": false,
+        "long": 25.6,
+        "short": 74.4
+      }
     },
     {
       "date": "2026-12-09",
       "title": "台股盤後籌碼儀表板 2026-12-09",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-09.xlsx",
-      "jsonFile": "2026-12-09.json"
+      "jsonFile": "2026-12-09.json",
+      "timeline": {
+        "change": -343.52,
+        "bp": 17351,
+        "sp": 15914,
+        "amount": 2979393,
+        "settlement": false,
+        "long": 12.2,
+        "short": 87.8
+      }
     },
     {
       "date": "2026-12-08",
       "title": "台股盤後籌碼儀表板 2026-12-08",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-08.xlsx",
-      "jsonFile": "2026-12-08.json"
+      "jsonFile": "2026-12-08.json",
+      "timeline": {
+        "change": 90.53,
+        "bp": 23284,
+        "sp": 22600,
+        "amount": 3016187,
+        "settlement": false,
+        "long": 18.9,
+        "short": 81.1
+      }
     },
     {
       "date": "2026-12-07",
       "title": "台股盤後籌碼儀表板 2026-12-07",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-07.xlsx",
-      "jsonFile": "2026-12-07.json"
+      "jsonFile": "2026-12-07.json",
+      "timeline": {
+        "change": -2077.18,
+        "bp": 21095,
+        "sp": 18816,
+        "amount": 3194896,
+        "settlement": false,
+        "long": 14.4,
+        "short": 85.6
+      }
     },
     {
       "date": "2026-12-04",
       "title": "台股盤後籌碼儀表板 2026-12-04",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-04.xlsx",
-      "jsonFile": "2026-12-04.json"
+      "jsonFile": "2026-12-04.json",
+      "timeline": {
+        "change": -1079.63,
+        "bp": 13809,
+        "sp": 12273,
+        "amount": 2238182,
+        "settlement": false,
+        "long": 14.4,
+        "short": 85.6
+      }
     },
     {
       "date": "2026-12-03",
       "title": "台股盤後籌碼儀表板 2026-12-03",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-03.xlsx",
-      "jsonFile": "2026-12-03.json"
+      "jsonFile": "2026-12-03.json",
+      "timeline": {
+        "change": 791.08,
+        "bp": 16237,
+        "sp": 15682,
+        "amount": 1792198,
+        "settlement": false,
+        "long": 1.1,
+        "short": 98.9
+      }
     },
     {
       "date": "2026-12-02",
       "title": "台股盤後籌碼儀表板 2026-12-02",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-02.xlsx",
-      "jsonFile": "2026-12-02.json"
+      "jsonFile": "2026-12-02.json",
+      "timeline": {
+        "change": -288.03,
+        "bp": 13683,
+        "sp": 12283,
+        "amount": 2056958,
+        "settlement": false,
+        "long": 3.3,
+        "short": 96.7
+      }
     },
     {
       "date": "2026-12-01",
       "title": "台股盤後籌碼儀表板 2026-12-01",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-01.xlsx",
-      "jsonFile": "2026-12-01.json"
+      "jsonFile": "2026-12-01.json",
+      "timeline": {
+        "change": 420.49,
+        "bp": 18552,
+        "sp": 17349,
+        "amount": 1954506,
+        "settlement": false,
+        "long": 5.6,
+        "short": 94.4
+      }
     },
     {
       "date": "2026-11-30",
       "title": "台股盤後籌碼儀表板 2026-11-30",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-30.xlsx",
-      "jsonFile": "2026-11-30.json"
+      "jsonFile": "2026-11-30.json",
+      "timeline": {
+        "change": 1811.47,
+        "bp": 16372,
+        "sp": 14595,
+        "amount": 2049530,
+        "settlement": false,
+        "long": 3.3,
+        "short": 96.7
+      }
     },
     {
       "date": "2026-11-27",
       "title": "台股盤後籌碼儀表板 2026-11-27",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-27.xlsx",
-      "jsonFile": "2026-11-27.json"
+      "jsonFile": "2026-11-27.json",
+      "timeline": {
+        "change": 156.27,
+        "bp": 13210,
+        "sp": 9549,
+        "amount": 2725384,
+        "settlement": false,
+        "long": 23.3,
+        "short": 76.7
+      }
     },
     {
       "date": "2026-11-26",
       "title": "台股盤後籌碼儀表板 2026-11-26",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-26.xlsx",
-      "jsonFile": "2026-11-26.json"
+      "jsonFile": "2026-11-26.json",
+      "timeline": {
+        "change": 956.38,
+        "bp": 17532,
+        "sp": 14285,
+        "amount": 2698372,
+        "settlement": false,
+        "long": 32.2,
+        "short": 67.8
+      }
     },
     {
       "date": "2026-11-25",
       "title": "台股盤後籌碼儀表板 2026-11-25",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-25.xlsx",
-      "jsonFile": "2026-11-25.json"
+      "jsonFile": "2026-11-25.json",
+      "timeline": {
+        "change": -1926.92,
+        "bp": 12526,
+        "sp": 9801,
+        "amount": 3174813,
+        "settlement": false,
+        "long": 56.7,
+        "short": 43.3
+      }
     },
     {
       "date": "2026-11-24",
       "title": "台股盤後籌碼儀表板 2026-11-24",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-24.xlsx",
-      "jsonFile": "2026-11-24.json"
+      "jsonFile": "2026-11-24.json",
+      "timeline": {
+        "change": 3310.46,
+        "bp": 17776,
+        "sp": 16049,
+        "amount": 2277671,
+        "settlement": false,
+        "long": 12.2,
+        "short": 87.8
+      }
     },
     {
       "date": "2026-11-23",
       "title": "台股盤後籌碼儀表板 2026-11-23",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-23.xlsx",
-      "jsonFile": "2026-11-23.json"
+      "jsonFile": "2026-11-23.json",
+      "timeline": {
+        "change": 778.6,
+        "bp": 13278,
+        "sp": 12527,
+        "amount": 3718473,
+        "settlement": false,
+        "long": 16.7,
+        "short": 83.3
+      }
     },
     {
       "date": "2026-11-20",
       "title": "台股盤後籌碼儀表板 2026-11-20",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-20.xlsx",
-      "jsonFile": "2026-11-20.json"
+      "jsonFile": "2026-11-20.json",
+      "timeline": {
+        "change": -2393.6,
+        "bp": 10234,
+        "sp": 9479,
+        "amount": 4003353,
+        "settlement": false,
+        "long": 43.3,
+        "short": 56.7
+      }
     },
     {
       "date": "2026-11-19",
       "title": "台股盤後籌碼儀表板 2026-11-19",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-19.xlsx",
-      "jsonFile": "2026-11-19.json"
+      "jsonFile": "2026-11-19.json",
+      "timeline": {
+        "change": -1768.02,
+        "bp": 14145,
+        "sp": 13936,
+        "amount": 3163861,
+        "settlement": false,
+        "long": 61.1,
+        "short": 38.9
+      }
     },
     {
       "date": "2026-11-18",
       "title": "台股盤後籌碼儀表板 2026-11-18",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-18.xlsx",
-      "jsonFile": "2026-11-18.json"
+      "jsonFile": "2026-11-18.json",
+      "timeline": {
+        "change": 102.8,
+        "bp": 10960,
+        "sp": 9327,
+        "amount": 2394054,
+        "settlement": true,
+        "long": 72.2,
+        "short": 27.8
+      }
     },
     {
       "date": "2026-11-17",
       "title": "台股盤後籌碼儀表板 2026-11-17",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-17.xlsx",
-      "jsonFile": "2026-11-17.json"
+      "jsonFile": "2026-11-17.json",
+      "timeline": {
+        "change": -947.97,
+        "bp": 27411,
+        "sp": 22624,
+        "amount": 4071923,
+        "settlement": false,
+        "long": 47.8,
+        "short": 52.2
+      }
     },
     {
       "date": "2026-11-16",
       "title": "台股盤後籌碼儀表板 2026-11-16",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-16.xlsx",
-      "jsonFile": "2026-11-16.json"
+      "jsonFile": "2026-11-16.json",
+      "timeline": {
+        "change": -2635.04,
+        "bp": 23337,
+        "sp": 18732,
+        "amount": 3458838,
+        "settlement": false,
+        "long": 58.9,
+        "short": 41.1
+      }
     },
     {
       "date": "2026-11-13",
       "title": "台股盤後籌碼儀表板 2026-11-13",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-13.xlsx",
-      "jsonFile": "2026-11-13.json"
+      "jsonFile": "2026-11-13.json",
+      "timeline": {
+        "change": 583.25,
+        "bp": 19619,
+        "sp": 14016,
+        "amount": 1657501,
+        "settlement": false,
+        "long": 16.7,
+        "short": 83.3
+      }
     },
     {
       "date": "2026-11-12",
       "title": "台股盤後籌碼儀表板 2026-11-12",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-12.xlsx",
-      "jsonFile": "2026-11-12.json"
+      "jsonFile": "2026-11-12.json",
+      "timeline": {
+        "change": -1165.28,
+        "bp": 21310,
+        "sp": 17568,
+        "amount": 2001889,
+        "settlement": false,
+        "long": 25.6,
+        "short": 74.4
+      }
     },
     {
       "date": "2026-11-11",
       "title": "台股盤後籌碼儀表板 2026-11-11",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-11.xlsx",
-      "jsonFile": "2026-11-11.json"
+      "jsonFile": "2026-11-11.json",
+      "timeline": {
+        "change": 1545.23,
+        "bp": 16659,
+        "sp": 12353,
+        "amount": 1541109,
+        "settlement": false,
+        "long": 14.4,
+        "short": 85.6
+      }
     },
     {
       "date": "2026-11-10",
       "title": "台股盤後籌碼儀表板 2026-11-10",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-10.xlsx",
-      "jsonFile": "2026-11-10.json"
+      "jsonFile": "2026-11-10.json",
+      "timeline": {
+        "change": 1050.22,
+        "bp": 22869,
+        "sp": 19300,
+        "amount": 2074602,
+        "settlement": false,
+        "long": 41.1,
+        "short": 58.9
+      }
     },
     {
       "date": "2026-11-09",
       "title": "台股盤後籌碼儀表板 2026-11-09",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-09.xlsx",
-      "jsonFile": "2026-11-09.json"
+      "jsonFile": "2026-11-09.json",
+      "timeline": {
+        "change": 1960.06,
+        "bp": 18354,
+        "sp": 14679,
+        "amount": 2590446,
+        "settlement": false,
+        "long": 56.7,
+        "short": 43.3
+      }
     },
     {
       "date": "2026-11-06",
       "title": "台股盤後籌碼儀表板 2026-11-06",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-06.xlsx",
-      "jsonFile": "2026-11-06.json"
+      "jsonFile": "2026-11-06.json",
+      "timeline": {
+        "change": -1873.08,
+        "bp": 13490,
+        "sp": 10354,
+        "amount": 3250859,
+        "settlement": false,
+        "long": 72.2,
+        "short": 27.8
+      }
     },
     {
       "date": "2026-11-05",
       "title": "台股盤後籌碼儀表板 2026-11-05",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-05.xlsx",
-      "jsonFile": "2026-11-05.json"
+      "jsonFile": "2026-11-05.json",
+      "timeline": {
+        "change": -1374.19,
+        "bp": 17546,
+        "sp": 15122,
+        "amount": 2600765,
+        "settlement": false,
+        "long": 96.7,
+        "short": 3.3
+      }
     },
     {
       "date": "2026-11-04",
       "title": "台股盤後籌碼儀表板 2026-11-04",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-04.xlsx",
-      "jsonFile": "2026-11-04.json"
+      "jsonFile": "2026-11-04.json",
+      "timeline": {
+        "change": -358.63,
+        "bp": 13322,
+        "sp": 10982,
+        "amount": 1849124,
+        "settlement": false,
+        "long": 83.3,
+        "short": 16.7
+      }
     },
     {
       "date": "2026-11-03",
       "title": "台股盤後籌碼儀表板 2026-11-03",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-03.xlsx",
-      "jsonFile": "2026-11-03.json"
+      "jsonFile": "2026-11-03.json",
+      "timeline": {
+        "change": -1612.6,
+        "bp": 19254,
+        "sp": 16013,
+        "amount": 2254385,
+        "settlement": false,
+        "long": 83.3,
+        "short": 16.7
+      }
     },
     {
       "date": "2026-11-02",
       "title": "台股盤後籌碼儀表板 2026-11-02",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-11-02.xlsx",
-      "jsonFile": "2026-11-02.json"
+      "jsonFile": "2026-11-02.json",
+      "timeline": {
+        "change": -291.69,
+        "bp": 15932,
+        "sp": 13739,
+        "amount": 1269507,
+        "settlement": false,
+        "long": 76.7,
+        "short": 23.3
+      }
     },
     {
       "date": "2026-10-30",
       "title": "台股盤後籌碼儀表板 2026-10-30",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-30.xlsx",
-      "jsonFile": "2026-10-30.json"
+      "jsonFile": "2026-10-30.json",
+      "timeline": {
+        "change": -1156.5,
+        "bp": 10753,
+        "sp": 8427,
+        "amount": 1205908,
+        "settlement": false,
+        "long": 81.1,
+        "short": 18.9
+      }
     },
     {
       "date": "2026-10-29",
       "title": "台股盤後籌碼儀表板 2026-10-29",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-29.xlsx",
-      "jsonFile": "2026-10-29.json"
+      "jsonFile": "2026-10-29.json",
+      "timeline": {
+        "change": -667.25,
+        "bp": 12363,
+        "sp": 11154,
+        "amount": 923911,
+        "settlement": false,
+        "long": 92.2,
+        "short": 7.8
+      }
     },
     {
       "date": "2026-10-28",
       "title": "台股盤後籌碼儀表板 2026-10-28",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-28.xlsx",
-      "jsonFile": "2026-10-28.json"
+      "jsonFile": "2026-10-28.json",
+      "timeline": {
+        "change": 939.35,
+        "bp": 9197,
+        "sp": 8301,
+        "amount": 735241,
+        "settlement": false,
+        "long": 70,
+        "short": 30
+      }
     },
     {
       "date": "2026-10-27",
       "title": "台股盤後籌碼儀表板 2026-10-27",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-27.xlsx",
-      "jsonFile": "2026-10-27.json"
+      "jsonFile": "2026-10-27.json",
+      "timeline": {
+        "change": 54.8,
+        "bp": 9370,
+        "sp": 7175,
+        "amount": 1013371,
+        "settlement": false,
+        "long": 87.8,
+        "short": 12.2
+      }
     },
     {
       "date": "2026-10-22",
       "title": "台股盤後籌碼儀表板 2026-10-22",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-22.xlsx",
-      "jsonFile": "2026-10-22.json"
+      "jsonFile": "2026-10-22.json",
+      "timeline": {
+        "change": -846.34,
+        "bp": 11371,
+        "sp": 9474,
+        "amount": 1100680,
+        "settlement": false,
+        "long": 94.4,
+        "short": 5.6
+      }
     },
     {
       "date": "2026-10-21",
       "title": "台股盤後籌碼儀表板 2026-10-21",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-21.xlsx",
-      "jsonFile": "2026-10-21.json"
+      "jsonFile": "2026-10-21.json",
+      "timeline": {
+        "change": 594.84,
+        "bp": 8672,
+        "sp": 6594,
+        "amount": 847546,
+        "settlement": true,
+        "long": 83.3,
+        "short": 16.7
+      }
     },
     {
       "date": "2026-10-20",
       "title": "台股盤後籌碼儀表板 2026-10-20",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-20.xlsx",
-      "jsonFile": "2026-10-20.json"
+      "jsonFile": "2026-10-20.json",
+      "timeline": {
+        "change": -529.15,
+        "bp": 21091,
+        "sp": 11711,
+        "amount": 1197149,
+        "settlement": false,
+        "long": 76.7,
+        "short": 23.3
+      }
     },
     {
       "date": "2026-10-19",
       "title": "台股盤後籌碼儀表板 2026-10-19",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-19.xlsx",
-      "jsonFile": "2026-10-19.json"
+      "jsonFile": "2026-10-19.json",
+      "timeline": {
+        "change": -289.18,
+        "bp": 18598,
+        "sp": 10368,
+        "amount": 1004365,
+        "settlement": false,
+        "long": 92.2,
+        "short": 7.8
+      }
     },
     {
       "date": "2026-10-16",
       "title": "台股盤後籌碼儀表板 2026-10-16",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-16.xlsx",
-      "jsonFile": "2026-10-16.json"
+      "jsonFile": "2026-10-16.json",
+      "timeline": {
+        "change": 141.39,
+        "bp": 15123,
+        "sp": 7803,
+        "amount": 838170,
+        "settlement": false,
+        "long": 94.4,
+        "short": 5.6
+      }
     },
     {
       "date": "2026-10-15",
       "title": "台股盤後籌碼儀表板 2026-10-15",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-15.xlsx",
-      "jsonFile": "2026-10-15.json"
+      "jsonFile": "2026-10-15.json",
+      "timeline": {
+        "change": -1655.96,
+        "bp": 15971,
+        "sp": 10151,
+        "amount": 1137594,
+        "settlement": false,
+        "long": 98.9,
+        "short": 1.1
+      }
     },
     {
       "date": "2026-10-14",
       "title": "台股盤後籌碼儀表板 2026-10-14",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-14.xlsx",
-      "jsonFile": "2026-10-14.json"
+      "jsonFile": "2026-10-14.json",
+      "timeline": {
+        "change": 284.52,
+        "bp": 9603,
+        "sp": 7952,
+        "amount": 538018,
+        "settlement": false,
+        "long": 81.1,
+        "short": 18.9
+      }
     },
     {
       "date": "2026-10-13",
       "title": "台股盤後籌碼儀表板 2026-10-13",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-13.xlsx",
-      "jsonFile": "2026-10-13.json"
+      "jsonFile": "2026-10-13.json",
+      "timeline": {
+        "change": -960.65,
+        "bp": 13167,
+        "sp": 10204,
+        "amount": 681054,
+        "settlement": false,
+        "long": 94.4,
+        "short": 5.6
+      }
     },
     {
       "date": "2026-10-12",
       "title": "台股盤後籌碼儀表板 2026-10-12",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-12.xlsx",
-      "jsonFile": "2026-10-12.json"
+      "jsonFile": "2026-10-12.json",
+      "timeline": {
+        "change": -11.48,
+        "bp": 10534,
+        "sp": 8484,
+        "amount": 477685,
+        "settlement": false,
+        "long": 65.6,
+        "short": 34.4
+      }
     },
     {
       "date": "2026-10-08",
       "title": "台股盤後籌碼儀表板 2026-10-08",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-08.xlsx",
-      "jsonFile": "2026-10-08.json"
+      "jsonFile": "2026-10-08.json",
+      "timeline": {
+        "change": -492.93,
+        "bp": 12459,
+        "sp": 9694,
+        "amount": 515302,
+        "settlement": false,
+        "long": 78.9,
+        "short": 21.1
+      }
     },
     {
       "date": "2026-10-07",
       "title": "台股盤後籌碼儀表板 2026-10-07",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-07.xlsx",
-      "jsonFile": "2026-10-07.json"
+      "jsonFile": "2026-10-07.json",
+      "timeline": {
+        "change": -16.18,
+        "bp": 10044,
+        "sp": 8179,
+        "amount": 390481,
+        "settlement": false,
+        "long": 23.3,
+        "short": 76.7
+      }
     },
     {
       "date": "2026-10-06",
       "title": "台股盤後籌碼儀表板 2026-10-06",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-06.xlsx",
-      "jsonFile": "2026-10-06.json"
+      "jsonFile": "2026-10-06.json",
+      "timeline": {
+        "change": 110.51,
+        "bp": 11813,
+        "sp": 10573,
+        "amount": 373958,
+        "settlement": false,
+        "long": 14.4,
+        "short": 85.6
+      }
     },
     {
       "date": "2026-10-05",
       "title": "台股盤後籌碼儀表板 2026-10-05",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-05.xlsx",
-      "jsonFile": "2026-10-05.json"
+      "jsonFile": "2026-10-05.json",
+      "timeline": {
+        "change": 1236.3,
+        "bp": 6563,
+        "sp": 6126,
+        "amount": 63464,
+        "settlement": false,
+        "long": 1.1,
+        "short": 98.9
+      }
     },
     {
       "date": "2026-10-02",
       "title": "台股盤後籌碼儀表板 2026-10-02",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-02.xlsx",
-      "jsonFile": "2026-10-02.json"
+      "jsonFile": "2026-10-02.json",
+      "timeline": {
+        "change": 122.25,
+        "bp": 4998,
+        "sp": 4417,
+        "amount": 73129,
+        "settlement": false,
+        "long": 34.4,
+        "short": 65.6
+      }
     },
     {
       "date": "2026-10-01",
       "title": "台股盤後籌碼儀表板 2026-10-01",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-10-01.xlsx",
-      "jsonFile": "2026-10-01.json"
+      "jsonFile": "2026-10-01.json",
+      "timeline": {
+        "change": 413.36,
+        "bp": 7124,
+        "sp": 6130,
+        "amount": 73079,
+        "settlement": false,
+        "long": 25.6,
+        "short": 74.4
+      }
     },
     {
       "date": "2026-09-30",
       "title": "台股盤後籌碼儀表板 2026-09-30",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-30.xlsx",
-      "jsonFile": "2026-09-30.json"
+      "jsonFile": "2026-09-30.json",
+      "timeline": {
+        "change": 308.17,
+        "bp": 4840,
+        "sp": 4170,
+        "amount": 83002,
+        "settlement": false,
+        "long": 25.6,
+        "short": 74.4
+      }
     },
     {
       "date": "2026-09-29",
       "title": "台股盤後籌碼儀表板 2026-09-29",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-29.xlsx",
-      "jsonFile": "2026-09-29.json"
+      "jsonFile": "2026-09-29.json",
+      "timeline": {
+        "change": -392.64,
+        "bp": 5231,
+        "sp": 4655,
+        "amount": 120188,
+        "settlement": false,
+        "long": 41.1,
+        "short": 58.9
+      }
     },
     {
       "date": "2026-09-24",
       "title": "台股盤後籌碼儀表板 2026-09-24",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-24.xlsx",
-      "jsonFile": "2026-09-24.json"
+      "jsonFile": "2026-09-24.json",
+      "timeline": {
+        "change": -132.69,
+        "bp": 6705,
+        "sp": 5060,
+        "amount": 115786,
+        "settlement": false,
+        "long": 38.9,
+        "short": 61.1
+      }
     },
     {
       "date": "2026-09-23",
       "title": "台股盤後籌碼儀表板 2026-09-23",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-23.xlsx",
-      "jsonFile": "2026-09-23.json"
+      "jsonFile": "2026-09-23.json",
+      "timeline": {
+        "change": 357.12,
+        "bp": 4703,
+        "sp": 3794,
+        "amount": 89879,
+        "settlement": false,
+        "long": 18.9,
+        "short": 81.1
+      }
     },
     {
       "date": "2026-09-22",
       "title": "台股盤後籌碼儀表板 2026-09-22",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-22.xlsx",
-      "jsonFile": "2026-09-22.json"
+      "jsonFile": "2026-09-22.json",
+      "timeline": {
+        "change": 81.33,
+        "bp": 11181,
+        "sp": 5726,
+        "amount": 114341,
+        "settlement": false,
+        "long": 14.4,
+        "short": 85.6
+      }
     },
     {
       "date": "2026-09-21",
       "title": "台股盤後籌碼儀表板 2026-09-21",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-21.xlsx",
-      "jsonFile": "2026-09-21.json"
+      "jsonFile": "2026-09-21.json",
+      "timeline": {
+        "change": 538.09,
+        "bp": 6974,
+        "sp": 5142,
+        "amount": 71535,
+        "settlement": false,
+        "long": 3.3,
+        "short": 96.7
+      }
     },
     {
       "date": "2026-09-18",
       "title": "台股盤後籌碼儀表板 2026-09-18",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-18.xlsx",
-      "jsonFile": "2026-09-18.json"
+      "jsonFile": "2026-09-18.json",
+      "timeline": {
+        "change": 892.75,
+        "bp": 4402,
+        "sp": 3330,
+        "amount": 78385,
+        "settlement": false,
+        "long": 3.3,
+        "short": 96.7
+      }
     },
     {
       "date": "2026-09-17",
       "title": "台股盤後籌碼儀表板 2026-09-17",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-17.xlsx",
-      "jsonFile": "2026-09-17.json"
+      "jsonFile": "2026-09-17.json",
+      "timeline": {
+        "change": 439.1,
+        "bp": 7052,
+        "sp": 4380,
+        "amount": 125105,
+        "settlement": false,
+        "long": 54.4,
+        "short": 45.6
+      }
     },
     {
       "date": "2026-09-16",
       "title": "台股盤後籌碼儀表板 2026-09-16",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-16.xlsx",
-      "jsonFile": "2026-09-16.json"
+      "jsonFile": "2026-09-16.json",
+      "timeline": {
+        "change": 337.41,
+        "bp": 3213,
+        "sp": 1871,
+        "amount": 148695,
+        "settlement": true,
+        "long": 27.8,
+        "short": 72.2
+      }
     },
     {
       "date": "2026-09-15",
       "title": "台股盤後籌碼儀表板 2026-09-15",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-15.xlsx",
-      "jsonFile": "2026-09-15.json"
+      "jsonFile": "2026-09-15.json",
+      "timeline": {
+        "change": -351.03,
+        "bp": 9720,
+        "sp": 6915,
+        "amount": 230932,
+        "settlement": false,
+        "long": 23.3,
+        "short": 76.7
+      }
     },
     {
       "date": "2026-09-14",
       "title": "台股盤後籌碼儀表板 2026-09-14",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-14.xlsx",
-      "jsonFile": "2026-09-14.json"
+      "jsonFile": "2026-09-14.json",
+      "timeline": {
+        "change": -322.33,
+        "bp": 8263,
+        "sp": 6299,
+        "amount": 221106,
+        "settlement": false,
+        "long": 18.9,
+        "short": 81.1
+      }
     },
     {
       "date": "2026-09-11",
       "title": "台股盤後籌碼儀表板 2026-09-11",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-11.xlsx",
-      "jsonFile": "2026-09-11.json"
+      "jsonFile": "2026-09-11.json",
+      "timeline": {
+        "change": -755.64,
+        "bp": 7409,
+        "sp": 5228,
+        "amount": 189368,
+        "settlement": false,
+        "long": 36.7,
+        "short": 63.3
+      }
     },
     {
       "date": "2026-09-10",
       "title": "台股盤後籌碼儀表板 2026-09-10",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-10.xlsx",
-      "jsonFile": "2026-09-10.json"
+      "jsonFile": "2026-09-10.json",
+      "timeline": {
+        "change": -242.87,
+        "bp": 8256,
+        "sp": 6560,
+        "amount": 141278,
+        "settlement": false,
+        "long": 23.3,
+        "short": 76.7
+      }
     },
     {
       "date": "2026-09-09",
       "title": "台股盤後籌碼儀表板 2026-09-09",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-09.xlsx",
-      "jsonFile": "2026-09-09.json"
+      "jsonFile": "2026-09-09.json",
+      "timeline": {
+        "change": 77.58,
+        "bp": 6176,
+        "sp": 5511,
+        "amount": 121925,
+        "settlement": false,
+        "long": 12.2,
+        "short": 87.8
+      }
     },
     {
       "date": "2026-09-08",
       "title": "台股盤後籌碼儀表板 2026-09-08",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-08.xlsx",
-      "jsonFile": "2026-09-08.json"
+      "jsonFile": "2026-09-08.json",
+      "timeline": {
+        "change": -220.49,
+        "bp": 11034,
+        "sp": 7357,
+        "amount": 141211,
+        "settlement": false,
+        "long": 16.7,
+        "short": 83.3
+      }
     },
     {
       "date": "2026-09-07",
       "title": "台股盤後籌碼儀表板 2026-09-07",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-07.xlsx",
-      "jsonFile": "2026-09-07.json"
+      "jsonFile": "2026-09-07.json",
+      "timeline": {
+        "change": 775.14,
+        "bp": 7401,
+        "sp": 7377,
+        "amount": 82142,
+        "settlement": false,
+        "long": 5.6,
+        "short": 94.4
+      }
     },
     {
       "date": "2026-09-04",
       "title": "台股盤後籌碼儀表板 2026-09-04",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-04.xlsx",
-      "jsonFile": "2026-09-04.json"
+      "jsonFile": "2026-09-04.json",
+      "timeline": {
+        "change": 693.47,
+        "bp": 5165,
+        "sp": 5725,
+        "amount": 84355,
+        "settlement": false,
+        "long": 3.3,
+        "short": 96.7
+      }
     },
     {
       "date": "2026-09-03",
       "title": "台股盤後籌碼儀表板 2026-09-03",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-03.xlsx",
-      "jsonFile": "2026-09-03.json"
+      "jsonFile": "2026-09-03.json",
+      "timeline": {
+        "change": -307.06,
+        "bp": 6629,
+        "sp": 6578,
+        "amount": 144851,
+        "settlement": false,
+        "long": 7.8,
+        "short": 92.2
+      }
     },
     {
       "date": "2026-09-02",
       "title": "台股盤後籌碼儀表板 2026-09-02",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-02.xlsx",
-      "jsonFile": "2026-09-02.json"
+      "jsonFile": "2026-09-02.json",
+      "timeline": {
+        "change": -784,
+        "bp": 5245,
+        "sp": 5219,
+        "amount": 119963,
+        "settlement": false,
+        "long": 14.4,
+        "short": 85.6
+      }
     },
     {
       "date": "2026-09-01",
       "title": "台股盤後籌碼儀表板 2026-09-01",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-09-01.xlsx",
-      "jsonFile": "2026-09-01.json"
+      "jsonFile": "2026-09-01.json",
+      "timeline": {
+        "change": 820.25,
+        "bp": 8438,
+        "sp": 6809,
+        "amount": 86097,
+        "settlement": false,
+        "long": 1.1,
+        "short": 98.9
+      }
     },
     {
       "date": "2026-08-31",
       "title": "台股盤後籌碼儀表板 2026-08-31",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-31.xlsx",
-      "jsonFile": "2026-08-31.json"
+      "jsonFile": "2026-08-31.json",
+      "timeline": {
+        "change": -202.98,
+        "bp": 6550,
+        "sp": 6215,
+        "amount": 118890,
+        "settlement": false,
+        "long": 16.7,
+        "short": 83.3
+      }
     },
     {
       "date": "2026-08-28",
       "title": "台股盤後籌碼儀表板 2026-08-28",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-28.xlsx",
-      "jsonFile": "2026-08-28.json"
+      "jsonFile": "2026-08-28.json",
+      "timeline": {
+        "change": 356.23,
+        "bp": 5310,
+        "sp": 5218,
+        "amount": 109614,
+        "settlement": false,
+        "long": 3.3,
+        "short": 96.7
+      }
     },
     {
       "date": "2026-08-27",
       "title": "台股盤後籌碼儀表板 2026-08-27",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-27.xlsx",
-      "jsonFile": "2026-08-27.json"
+      "jsonFile": "2026-08-27.json",
+      "timeline": {
+        "change": 142.6,
+        "bp": 6827,
+        "sp": 6342,
+        "amount": 146361,
+        "settlement": false,
+        "long": 3.3,
+        "short": 96.7
+      }
     },
     {
       "date": "2026-08-26",
       "title": "台股盤後籌碼儀表板 2026-08-26",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-26.xlsx",
-      "jsonFile": "2026-08-26.json"
+      "jsonFile": "2026-08-26.json",
+      "timeline": {
+        "change": 663.16,
+        "bp": 4946,
+        "sp": 4925,
+        "amount": 156897,
+        "settlement": false,
+        "long": 1.1,
+        "short": 98.9
+      }
     },
     {
       "date": "2026-08-25",
       "title": "台股盤後籌碼儀表板 2026-08-25",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-25.xlsx",
-      "jsonFile": "2026-08-25.json"
+      "jsonFile": "2026-08-25.json",
+      "timeline": {
+        "change": 407.14,
+        "bp": 7322,
+        "sp": 6376,
+        "amount": 212479,
+        "settlement": false,
+        "long": 25.6,
+        "short": 74.4
+      }
     },
     {
       "date": "2026-08-24",
       "title": "台股盤後籌碼儀表板 2026-08-24",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-24.xlsx",
-      "jsonFile": "2026-08-24.json"
+      "jsonFile": "2026-08-24.json",
+      "timeline": {
+        "change": -461.97,
+        "bp": 6288,
+        "sp": 5683,
+        "amount": 239809,
+        "settlement": false,
+        "long": 78.9,
+        "short": 21.1
+      }
     },
     {
       "date": "2026-08-21",
       "title": "台股盤後籌碼儀表板 2026-08-21",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-21.xlsx",
-      "jsonFile": "2026-08-21.json"
+      "jsonFile": "2026-08-21.json",
+      "timeline": {
+        "change": 290.55,
+        "bp": 4882,
+        "sp": 4806,
+        "amount": 205170,
+        "settlement": false,
+        "long": 50,
+        "short": 50
+      }
     },
     {
       "date": "2026-08-20",
       "title": "台股盤後籌碼儀表板 2026-08-20",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-20.xlsx",
-      "jsonFile": "2026-08-20.json"
+      "jsonFile": "2026-08-20.json",
+      "timeline": {
+        "change": 214.39,
+        "bp": 4982,
+        "sp": 5371,
+        "amount": 239433,
+        "settlement": false,
+        "long": 76.7,
+        "short": 23.3
+      }
     },
     {
       "date": "2026-08-19",
       "title": "台股盤後籌碼儀表板 2026-08-19",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-19.xlsx",
-      "jsonFile": "2026-08-19.json"
+      "jsonFile": "2026-08-19.json",
+      "timeline": {
+        "change": -589.33,
+        "bp": 4092,
+        "sp": 3825,
+        "amount": 259984,
+        "settlement": true,
+        "long": 85.6,
+        "short": 14.4
+      }
     },
     {
       "date": "2026-08-18",
       "title": "台股盤後籌碼儀表板 2026-08-18",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-18.xlsx",
-      "jsonFile": "2026-08-18.json"
+      "jsonFile": "2026-08-18.json",
+      "timeline": {
+        "change": -548.59,
+        "bp": 21759,
+        "sp": 16146,
+        "amount": 282641,
+        "settlement": false,
+        "long": 63.3,
+        "short": 36.7
+      }
     },
     {
       "date": "2026-08-17",
       "title": "台股盤後籌碼儀表板 2026-08-17",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-17.xlsx",
-      "jsonFile": "2026-08-17.json"
+      "jsonFile": "2026-08-17.json",
+      "timeline": {
+        "change": 46.26,
+        "bp": 19283,
+        "sp": 15562,
+        "amount": 170468,
+        "settlement": false,
+        "long": 14.4,
+        "short": 85.6
+      }
     },
     {
       "date": "2026-08-14",
       "title": "台股盤後籌碼儀表板 2026-08-14",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-14.xlsx",
-      "jsonFile": "2026-08-14.json"
+      "jsonFile": "2026-08-14.json",
+      "timeline": {
+        "change": -210.47,
+        "bp": 16348,
+        "sp": 15075,
+        "amount": 154201,
+        "settlement": false,
+        "long": 30,
+        "short": 70
+      }
     },
     {
       "date": "2026-08-13",
       "title": "台股盤後籌碼儀表板 2026-08-13",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-13.xlsx",
-      "jsonFile": "2026-08-13.json"
+      "jsonFile": "2026-08-13.json",
+      "timeline": {
+        "change": 503.41,
+        "bp": 17111,
+        "sp": 16034,
+        "amount": 143228,
+        "settlement": false,
+        "long": 32.2,
+        "short": 67.8
+      }
     },
     {
       "date": "2026-08-12",
       "title": "台股盤後籌碼儀表板 2026-08-12",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-12.xlsx",
-      "jsonFile": "2026-08-12.json"
+      "jsonFile": "2026-08-12.json",
+      "timeline": {
+        "change": 397.35,
+        "bp": 14950,
+        "sp": 14413,
+        "amount": 165678,
+        "settlement": false,
+        "long": 16.7,
+        "short": 83.3
+      }
     },
     {
       "date": "2026-08-11",
       "title": "台股盤後籌碼儀表板 2026-08-11",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-11.xlsx",
-      "jsonFile": "2026-08-11.json"
+      "jsonFile": "2026-08-11.json",
+      "timeline": {
+        "change": 191.96,
+        "bp": 21564,
+        "sp": 15765,
+        "amount": 225909,
+        "settlement": false,
+        "long": 52.2,
+        "short": 47.8
+      }
     },
     {
       "date": "2026-08-10",
       "title": "台股盤後籌碼儀表板 2026-08-10",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-10.xlsx",
-      "jsonFile": "2026-08-10.json"
+      "jsonFile": "2026-08-10.json",
+      "timeline": {
+        "change": 702.85,
+        "bp": 19798,
+        "sp": 15107,
+        "amount": 278804,
+        "settlement": false,
+        "long": 61.1,
+        "short": 38.9
+      }
     },
     {
       "date": "2026-08-07",
       "title": "台股盤後籌碼儀表板 2026-08-07",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-07.xlsx",
-      "jsonFile": "2026-08-07.json"
+      "jsonFile": "2026-08-07.json",
+      "timeline": {
+        "change": -170.79,
+        "bp": 15094,
+        "sp": 12587,
+        "amount": 294580,
+        "settlement": false,
+        "long": 58.9,
+        "short": 41.1
+      }
     },
     {
       "date": "2026-08-06",
       "title": "台股盤後籌碼儀表板 2026-08-06",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-06.xlsx",
-      "jsonFile": "2026-08-06.json"
+      "jsonFile": "2026-08-06.json",
+      "timeline": {
+        "change": -214.9,
+        "bp": 17399,
+        "sp": 13627,
+        "amount": 321922,
+        "settlement": false,
+        "long": 74.4,
+        "short": 25.6
+      }
     },
     {
       "date": "2026-08-05",
       "title": "台股盤後籌碼儀表板 2026-08-05",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-05.xlsx",
-      "jsonFile": "2026-08-05.json"
+      "jsonFile": "2026-08-05.json",
+      "timeline": {
+        "change": 1250.94,
+        "bp": 14108,
+        "sp": 12687,
+        "amount": 291864,
+        "settlement": false,
+        "long": 21.1,
+        "short": 78.9
+      }
     },
     {
       "date": "2026-08-04",
       "title": "台股盤後籌碼儀表板 2026-08-04",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-04.xlsx",
-      "jsonFile": "2026-08-04.json"
+      "jsonFile": "2026-08-04.json",
+      "timeline": {
+        "change": -25.75,
+        "bp": 23045,
+        "sp": 14055,
+        "amount": 465723,
+        "settlement": false,
+        "long": 18.9,
+        "short": 81.1
+      }
     },
     {
       "date": "2026-08-03",
       "title": "台股盤後籌碼儀表板 2026-08-03",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-08-03.xlsx",
-      "jsonFile": "2026-08-03.json"
+      "jsonFile": "2026-08-03.json",
+      "timeline": {
+        "change": 266.66,
+        "bp": 19163,
+        "sp": 13488,
+        "amount": 520336,
+        "settlement": false,
+        "long": 47.8,
+        "short": 52.2
+      }
     },
     {
       "date": "2026-07-31",
       "title": "台股盤後籌碼儀表板 2026-07-31",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-31.xlsx",
-      "jsonFile": "2026-07-31.json"
+      "jsonFile": "2026-07-31.json",
+      "timeline": {
+        "change": 3186.45,
+        "bp": 15794,
+        "sp": 12371,
+        "amount": 477853,
+        "settlement": false,
+        "long": 30,
+        "short": 70
+      }
     },
     {
       "date": "2026-07-30",
       "title": "台股盤後籌碼儀表板 2026-07-30",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-30.xlsx",
-      "jsonFile": "2026-07-30.json"
+      "jsonFile": "2026-07-30.json",
+      "timeline": {
+        "change": -105.88,
+        "bp": 16433,
+        "sp": 13202,
+        "amount": 1186787,
+        "settlement": false,
+        "long": 50,
+        "short": 50
+      }
     },
     {
       "date": "2026-07-29",
       "title": "台股盤後籌碼儀表板 2026-07-29",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-29.xlsx",
-      "jsonFile": "2026-07-29.json"
+      "jsonFile": "2026-07-29.json",
+      "timeline": {
+        "change": -1564.18,
+        "bp": 14856,
+        "sp": 11198,
+        "amount": 1052442,
+        "settlement": false,
+        "long": 76.7,
+        "short": 23.3
+      }
     },
     {
       "date": "2026-07-28",
       "title": "台股盤後籌碼儀表板 2026-07-28",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-28.xlsx",
-      "jsonFile": "2026-07-28.json"
+      "jsonFile": "2026-07-28.json",
+      "timeline": {
+        "change": -2030.83,
+        "bp": 20186,
+        "sp": 14161,
+        "amount": 1035416,
+        "settlement": false,
+        "long": 94.4,
+        "short": 5.6
+      }
     },
     {
       "date": "2026-07-27",
       "title": "台股盤後籌碼儀表板 2026-07-27",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-27.xlsx",
-      "jsonFile": "2026-07-27.json"
+      "jsonFile": "2026-07-27.json",
+      "timeline": {
+        "change": -20.65,
+        "bp": 16978,
+        "sp": 12297,
+        "amount": 452181,
+        "settlement": false,
+        "long": 81.1,
+        "short": 18.9
+      }
     },
     {
       "date": "2026-07-24",
       "title": "台股盤後籌碼儀表板 2026-07-24",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-24.xlsx",
-      "jsonFile": "2026-07-24.json"
+      "jsonFile": "2026-07-24.json",
+      "timeline": {
+        "change": -1195.97,
+        "bp": 13740,
+        "sp": 10764,
+        "amount": 519320,
+        "settlement": false,
+        "long": 92.2,
+        "short": 7.8
+      }
     },
     {
       "date": "2026-07-23",
       "title": "台股盤後籌碼儀表板 2026-07-23",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-23.xlsx",
-      "jsonFile": "2026-07-23.json"
+      "jsonFile": "2026-07-23.json",
+      "timeline": {
+        "change": 25.03,
+        "bp": 15564,
+        "sp": 11505,
+        "amount": 393074,
+        "settlement": false,
+        "long": 41.1,
+        "short": 58.9
+      }
     },
     {
       "date": "2026-07-22",
       "title": "台股盤後籌碼儀表板 2026-07-22",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-22.xlsx",
-      "jsonFile": "2026-07-22.json"
+      "jsonFile": "2026-07-22.json",
+      "timeline": {
+        "change": 592.91,
+        "bp": 13093,
+        "sp": 10358,
+        "amount": 410252,
+        "settlement": false,
+        "long": 36.7,
+        "short": 63.3
+      }
     },
     {
       "date": "2026-07-21",
       "title": "台股盤後籌碼儀表板 2026-07-21",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-21.xlsx",
-      "jsonFile": "2026-07-21.json"
+      "jsonFile": "2026-07-21.json",
+      "timeline": {
+        "change": 1783.17,
+        "bp": 19347,
+        "sp": 12577,
+        "amount": 459635,
+        "settlement": false,
+        "long": 34.4,
+        "short": 65.6
+      }
     },
     {
       "date": "2026-07-20",
       "title": "台股盤後籌碼儀表板 2026-07-20",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-20.xlsx",
-      "jsonFile": "2026-07-20.json"
+      "jsonFile": "2026-07-20.json",
+      "timeline": {
+        "change": -221.57,
+        "bp": 11988,
+        "sp": 8680,
+        "amount": 699656,
+        "settlement": false,
+        "long": 92.2,
+        "short": 7.8
+      }
     },
     {
       "date": "2026-07-17",
       "title": "台股盤後籌碼儀表板 2026-07-17",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-17.xlsx",
-      "jsonFile": "2026-07-17.json"
+      "jsonFile": "2026-07-17.json",
+      "timeline": {
+        "change": -2953.71,
+        "bp": 10626,
+        "sp": 7285,
+        "amount": 686839,
+        "settlement": false,
+        "long": 96.7,
+        "short": 3.3
+      }
     },
     {
       "date": "2026-07-16",
       "title": "台股盤後籌碼儀表板 2026-07-16",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-16.xlsx",
-      "jsonFile": "2026-07-16.json"
+      "jsonFile": "2026-07-16.json",
+      "timeline": {
+        "change": -6.61,
+        "bp": 13849,
+        "sp": 8763,
+        "amount": 315286,
+        "settlement": false,
+        "long": 94.4,
+        "short": 5.6
+      }
     },
     {
       "date": "2026-07-15",
       "title": "台股盤後籌碼儀表板 2026-07-15",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-15.xlsx",
-      "jsonFile": "2026-07-15.json"
+      "jsonFile": "2026-07-15.json",
+      "timeline": {
+        "change": 893.64,
+        "bp": 9655,
+        "sp": 6516,
+        "amount": 245352,
+        "settlement": true,
+        "long": 38.9,
+        "short": 61.1
+      }
     },
     {
       "date": "2026-07-14",
       "title": "台股盤後籌碼儀表板 2026-07-14",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-14.xlsx",
-      "jsonFile": "2026-07-14.json"
+      "jsonFile": "2026-07-14.json",
+      "timeline": {
+        "change": -642.57,
+        "bp": 27170,
+        "sp": 13969,
+        "amount": 467276,
+        "settlement": false,
+        "long": 63.3,
+        "short": 36.7
+      }
     },
     {
       "date": "2026-07-13",
       "title": "台股盤後籌碼儀表板 2026-07-13",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-13.xlsx",
-      "jsonFile": "2026-07-13.json"
+      "jsonFile": "2026-07-13.json",
+      "timeline": {
+        "change": 25.91,
+        "bp": 21838,
+        "sp": 12135,
+        "amount": 384951,
+        "settlement": false,
+        "long": 23.3,
+        "short": 76.7
+      }
     },
     {
       "date": "2026-07-09",
       "title": "台股盤後籌碼儀表板 2026-07-09",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-09.xlsx",
-      "jsonFile": "2026-07-09.json"
+      "jsonFile": "2026-07-09.json",
+      "timeline": {
+        "change": -379.8,
+        "bp": 23060,
+        "sp": 13332,
+        "amount": 486057,
+        "settlement": false,
+        "long": 45.6,
+        "short": 54.4
+      }
     },
     {
       "date": "2026-07-08",
       "title": "台股盤後籌碼儀表板 2026-07-08",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-08.xlsx",
-      "jsonFile": "2026-07-08.json"
+      "jsonFile": "2026-07-08.json",
+      "timeline": {
+        "change": 255.3,
+        "bp": 18725,
+        "sp": 11889,
+        "amount": 461115,
+        "settlement": false,
+        "long": 74.4,
+        "short": 25.6
+      }
     },
     {
       "date": "2026-07-07",
       "title": "台股盤後籌碼儀表板 2026-07-07",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-07.xlsx",
-      "jsonFile": "2026-07-07.json"
+      "jsonFile": "2026-07-07.json",
+      "timeline": {
+        "change": -1077.28,
+        "bp": 26497,
+        "sp": 16304,
+        "amount": 562830,
+        "settlement": false,
+        "long": 65.6,
+        "short": 34.4
+      }
     },
     {
       "date": "2026-07-06",
       "title": "台股盤後籌碼儀表板 2026-07-06",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-06.xlsx",
-      "jsonFile": "2026-07-06.json"
+      "jsonFile": "2026-07-06.json",
+      "timeline": {
+        "change": -224.23,
+        "bp": 20030,
+        "sp": 12310,
+        "amount": 312363,
+        "settlement": false,
+        "long": 45.6,
+        "short": 54.4
+      }
     },
     {
       "date": "2026-07-03",
       "title": "台股盤後籌碼儀表板 2026-07-03",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-03.xlsx",
-      "jsonFile": "2026-07-03.json"
+      "jsonFile": "2026-07-03.json",
+      "timeline": {
+        "change": 36.46,
+        "bp": 17877,
+        "sp": 11754,
+        "amount": 306663,
+        "settlement": false,
+        "long": 43.3,
+        "short": 56.7
+      }
     },
     {
       "date": "2026-07-02",
       "title": "台股盤後籌碼儀表板 2026-07-02",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-02.xlsx",
-      "jsonFile": "2026-07-02.json"
+      "jsonFile": "2026-07-02.json",
+      "timeline": {
+        "change": -274.83,
+        "bp": 19009,
+        "sp": 13429,
+        "amount": 382083,
+        "settlement": false,
+        "long": 56.7,
+        "short": 43.3
+      }
     },
     {
       "date": "2026-07-01",
       "title": "台股盤後籌碼儀表板 2026-07-01",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-07-01.xlsx",
-      "jsonFile": "2026-07-01.json"
+      "jsonFile": "2026-07-01.json",
+      "timeline": {
+        "change": 893.08,
+        "bp": 16575,
+        "sp": 11800,
+        "amount": 330118,
+        "settlement": false,
+        "long": 41.1,
+        "short": 58.9
+      }
     },
     {
       "date": "2026-06-30",
       "title": "台股盤後籌碼儀表板 2026-06-30",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-30.xlsx",
-      "jsonFile": "2026-06-30.json"
+      "jsonFile": "2026-06-30.json",
+      "timeline": {
+        "change": 1126.01,
+        "bp": 20692,
+        "sp": 14933,
+        "amount": 381296,
+        "settlement": false,
+        "long": 38.9,
+        "short": 61.1
+      }
     },
     {
       "date": "2026-06-29",
       "title": "台股盤後籌碼儀表板 2026-06-29",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-29.xlsx",
-      "jsonFile": "2026-06-29.json"
+      "jsonFile": "2026-06-29.json",
+      "timeline": {
+        "change": 428.14,
+        "bp": 17543,
+        "sp": 13323,
+        "amount": 509055,
+        "settlement": false,
+        "long": 43.3,
+        "short": 56.7
+      }
     },
     {
       "date": "2026-06-26",
       "title": "台股盤後籌碼儀表板 2026-06-26",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-26.xlsx",
-      "jsonFile": "2026-06-26.json"
+      "jsonFile": "2026-06-26.json",
+      "timeline": {
+        "change": -1683.5,
+        "bp": 16003,
+        "sp": 11491,
+        "amount": 760926,
+        "settlement": false,
+        "long": 74.4,
+        "short": 25.6
+      }
     },
     {
       "date": "2026-06-25",
       "title": "台股盤後籌碼儀表板 2026-06-25",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-25.xlsx",
-      "jsonFile": "2026-06-25.json"
+      "jsonFile": "2026-06-25.json",
+      "timeline": {
+        "change": 211.66,
+        "bp": 16695,
+        "sp": 12779,
+        "amount": 436380,
+        "settlement": false,
+        "long": 61.1,
+        "short": 38.9
+      }
     },
     {
       "date": "2026-06-24",
       "title": "台股盤後籌碼儀表板 2026-06-24",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-24.xlsx",
-      "jsonFile": "2026-06-24.json"
+      "jsonFile": "2026-06-24.json",
+      "timeline": {
+        "change": -1057.05,
+        "bp": 14920,
+        "sp": 10939,
+        "amount": 451334,
+        "settlement": false,
+        "long": 69.3,
+        "short": 30.7
+      }
     },
     {
       "date": "2026-06-23",
       "title": "台股盤後籌碼儀表板 2026-06-23",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-23.xlsx",
-      "jsonFile": "2026-06-23.json"
+      "jsonFile": "2026-06-23.json",
+      "timeline": {
+        "change": -640.86,
+        "bp": 16415,
+        "sp": 9643,
+        "amount": 407976,
+        "settlement": false,
+        "long": 77.9,
+        "short": 22.1
+      }
     },
     {
       "date": "2026-06-22",
       "title": "台股盤後籌碼儀表板 2026-06-22",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-22.xlsx",
-      "jsonFile": "2026-06-22.json"
+      "jsonFile": "2026-06-22.json",
+      "timeline": {
+        "change": 1276.31,
+        "bp": 12692,
+        "sp": 8134,
+        "amount": 258624,
+        "settlement": false,
+        "long": 15.5,
+        "short": 84.5
+      }
     },
     {
       "date": "2026-06-18",
       "title": "台股盤後籌碼儀表板 2026-06-18",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-18.xlsx",
-      "jsonFile": "2026-06-18.json"
+      "jsonFile": "2026-06-18.json",
+      "timeline": {
+        "change": 587.81,
+        "bp": 13254,
+        "sp": 9432,
+        "amount": 349361,
+        "settlement": false,
+        "long": 50,
+        "short": 50
+      }
     },
     {
       "date": "2026-06-17",
       "title": "台股盤後籌碼儀表板 2026-06-17",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-17.xlsx",
-      "jsonFile": "2026-06-17.json"
+      "jsonFile": "2026-06-17.json",
+      "timeline": {
+        "change": 68.2,
+        "bp": 8868,
+        "sp": 7342,
+        "amount": 323784,
+        "settlement": true,
+        "long": 61.2,
+        "short": 38.8
+      }
     },
     {
       "date": "2026-06-16",
       "title": "台股盤後籌碼儀表板 2026-06-16",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-16.xlsx",
-      "jsonFile": "2026-06-16.json"
+      "jsonFile": "2026-06-16.json",
+      "timeline": {
+        "change": 412.2,
+        "bp": 39374,
+        "sp": 23783,
+        "amount": 365928,
+        "settlement": false,
+        "long": 98.7,
+        "short": 1.3
+      }
     },
     {
       "date": "2026-06-15",
       "title": "台股盤後籌碼儀表板 2026-06-15",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-15.xlsx",
-      "jsonFile": "2026-06-15.json"
+      "jsonFile": "2026-06-15.json",
+      "timeline": {
+        "change": 1227.95,
+        "bp": 35567,
+        "sp": 22885,
+        "amount": 382235,
+        "settlement": false,
+        "long": 96.1,
+        "short": 3.9
+      }
     },
     {
       "date": "2026-06-12",
       "title": "台股盤後籌碼儀表板 2026-06-12",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-12.xlsx",
-      "jsonFile": "2026-06-12.json"
+      "jsonFile": "2026-06-12.json",
+      "timeline": {
+        "change": 1019.58,
+        "bp": 26873,
+        "sp": 20925,
+        "amount": 588628,
+        "settlement": false,
+        "long": 79.7,
+        "short": 20.3
+      }
     },
     {
       "date": "2026-06-11",
       "title": "台股盤後籌碼儀表板 2026-06-11",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-11.xlsx",
-      "jsonFile": "2026-06-11.json"
+      "jsonFile": "2026-06-11.json",
+      "timeline": {
+        "change": -76.08,
+        "bp": 26598,
+        "sp": 21185,
+        "amount": 748351,
+        "settlement": false,
+        "long": 84.7,
+        "short": 15.3
+      }
     },
     {
       "date": "2026-06-10",
       "title": "台股盤後籌碼儀表板 2026-06-10",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-10.xlsx",
-      "jsonFile": "2026-06-10.json"
+      "jsonFile": "2026-06-10.json",
+      "timeline": {
+        "change": -1478.9,
+        "bp": 25240,
+        "sp": 18877,
+        "amount": 777004,
+        "settlement": false,
+        "long": 72.9,
+        "short": 27.1
+      }
     },
     {
       "date": "2026-06-09",
       "title": "台股盤後籌碼儀表板 2026-06-09",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-09.xlsx",
-      "jsonFile": "2026-06-09.json"
+      "jsonFile": "2026-06-09.json",
+      "timeline": {
+        "change": 1201.66,
+        "bp": 30776,
+        "sp": 21783,
+        "amount": 503435,
+        "settlement": false,
+        "long": 77.9,
+        "short": 22.1
+      }
     },
     {
       "date": "2026-06-08",
       "title": "台股盤後籌碼儀表板 2026-06-08",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-08.xlsx",
-      "jsonFile": "2026-06-08.json"
+      "jsonFile": "2026-06-08.json",
+      "timeline": {
+        "change": -1568.16,
+        "bp": 26398,
+        "sp": 19821,
+        "amount": 853912,
+        "settlement": false,
+        "long": 89.4,
+        "short": 10.6
+      }
     },
     {
       "date": "2026-06-05",
       "title": "台股盤後籌碼儀表板 2026-06-05",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-05.xlsx",
-      "jsonFile": "2026-06-05.json"
+      "jsonFile": "2026-06-05.json",
+      "timeline": {
+        "change": -606.52,
+        "bp": 23584,
+        "sp": 17093,
+        "amount": 334574,
+        "settlement": false,
+        "long": 98.4,
+        "short": 1.6
+      }
     },
     {
       "date": "2026-06-04",
       "title": "台股盤後籌碼儀表板 2026-06-04",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-04.xlsx",
-      "jsonFile": "2026-06-04.json"
+      "jsonFile": "2026-06-04.json",
+      "timeline": {
+        "change": -781.7,
+        "bp": 25539,
+        "sp": 17698,
+        "amount": 245901,
+        "settlement": false,
+        "long": 98.4,
+        "short": 1.6
+      }
     },
     {
       "date": "2026-06-03",
       "title": "台股盤後籌碼儀表板 2026-06-03",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-03.xlsx",
-      "jsonFile": "2026-06-03.json"
+      "jsonFile": "2026-06-03.json",
+      "timeline": {
+        "change": 901.85,
+        "bp": 23271,
+        "sp": 16242,
+        "amount": 208429,
+        "settlement": false,
+        "long": 78.3,
+        "short": 21.7
+      }
     },
     {
       "date": "2026-06-02",
       "title": "台股盤後籌碼儀表板 2026-06-02",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-02.xlsx",
-      "jsonFile": "2026-06-02.json"
+      "jsonFile": "2026-06-02.json",
+      "timeline": {
+        "change": 219.4,
+        "bp": 26514,
+        "sp": 19060,
+        "amount": 277144,
+        "settlement": false,
+        "long": 94.8,
+        "short": 5.2
+      }
     },
     {
       "date": "2026-06-01",
       "title": "台股盤後籌碼儀表板 2026-06-01",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-06-01.xlsx",
-      "jsonFile": "2026-06-01.json"
+      "jsonFile": "2026-06-01.json",
+      "timeline": {
+        "change": 604.97,
+        "bp": 24321,
+        "sp": 17504,
+        "amount": 268027,
+        "settlement": false,
+        "long": 87.5,
+        "short": 12.5
+      }
     },
     {
       "date": "2026-05-29",
       "title": "台股盤後籌碼儀表板 2026-05-29",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-29.xlsx",
-      "jsonFile": "2026-05-29.json"
+      "jsonFile": "2026-05-29.json",
+      "timeline": {
+        "change": 1096.5,
+        "bp": 21167,
+        "sp": 16124,
+        "amount": 280386,
+        "settlement": false,
+        "long": 79.6,
+        "short": 20.4
+      }
     },
     {
       "date": "2026-05-28",
       "title": "台股盤後籌碼儀表板 2026-05-28",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-28.xlsx",
-      "jsonFile": "2026-05-28.json"
+      "jsonFile": "2026-05-28.json",
+      "timeline": {
+        "change": -620.36,
+        "bp": 23545,
+        "sp": 17202,
+        "amount": 397855,
+        "settlement": false,
+        "long": 90.4,
+        "short": 9.6
+      }
     },
     {
       "date": "2026-05-27",
       "title": "台股盤後籌碼儀表板 2026-05-27",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-27.xlsx",
-      "jsonFile": "2026-05-27.json"
+      "jsonFile": "2026-05-27.json",
+      "timeline": {
+        "change": 731.43,
+        "bp": 17153,
+        "sp": 13017,
+        "amount": 162738,
+        "settlement": false,
+        "long": 86,
+        "short": 14
+      }
     },
     {
       "date": "2026-05-26",
       "title": "台股盤後籌碼儀表板 2026-05-26",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-26.xlsx",
-      "jsonFile": "2026-05-26.json"
+      "jsonFile": "2026-05-26.json",
+      "timeline": {
+        "change": -119.03,
+        "bp": 22529,
+        "sp": 15486,
+        "amount": 167660,
+        "settlement": false,
+        "long": 93.8,
+        "short": 6.2
+      }
     },
     {
       "date": "2026-05-25",
       "title": "台股盤後籌碼儀表板 2026-05-25",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-25.xlsx",
-      "jsonFile": "2026-05-25.json"
+      "jsonFile": "2026-05-25.json",
+      "timeline": {
+        "change": 1376.43,
+        "bp": 19759,
+        "sp": 14326,
+        "amount": 139648,
+        "settlement": false,
+        "long": 89.1,
+        "short": 10.9
+      }
     },
     {
       "date": "2026-05-22",
       "title": "台股盤後籌碼儀表板 2026-05-22",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-22.xlsx",
-      "jsonFile": "2026-05-22.json"
+      "jsonFile": "2026-05-22.json",
+      "timeline": {
+        "change": 899.76,
+        "bp": 16189,
+        "sp": 12296,
+        "amount": 184715,
+        "settlement": false,
+        "long": 47.7,
+        "short": 52.3
+      }
     },
     {
       "date": "2026-05-21",
       "title": "台股盤後籌碼儀表板 2026-05-21",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-21.xlsx",
-      "jsonFile": "2026-05-21.json"
+      "jsonFile": "2026-05-21.json",
+      "timeline": {
+        "change": 1347.39,
+        "bp": 17736,
+        "sp": 14066,
+        "amount": 269717,
+        "settlement": false,
+        "long": 50,
+        "short": 50
+      }
     },
     {
       "date": "2026-05-20",
       "title": "台股盤後籌碼儀表板 2026-05-20",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-20.xlsx",
-      "jsonFile": "2026-05-20.json"
+      "jsonFile": "2026-05-20.json",
+      "timeline": {
+        "change": -154.74,
+        "bp": 15284,
+        "sp": 11452,
+        "amount": 407759,
+        "settlement": true,
+        "long": 97.5,
+        "short": 2.5
+      }
     },
     {
       "date": "2026-05-19",
       "title": "台股盤後籌碼儀表板 2026-05-19",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-19.xlsx",
-      "jsonFile": "2026-05-19.json"
+      "jsonFile": "2026-05-19.json",
+      "timeline": {
+        "change": -716.26,
+        "bp": 29758,
+        "sp": 20690,
+        "amount": 578096,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-18",
       "title": "台股盤後籌碼儀表板 2026-05-18",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-18.xlsx",
-      "jsonFile": "2026-05-18.json"
+      "jsonFile": "2026-05-18.json",
+      "timeline": {
+        "change": -280.54,
+        "bp": 27769,
+        "sp": 19512,
+        "amount": 467082,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-15",
       "title": "台股盤後籌碼儀表板 2026-05-15",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-15.xlsx",
-      "jsonFile": "2026-05-15.json"
+      "jsonFile": "2026-05-15.json",
+      "timeline": {
+        "change": -579.39,
+        "bp": 25708,
+        "sp": 17653,
+        "amount": 471082,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-14",
       "title": "台股盤後籌碼儀表板 2026-05-14",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-14.xlsx",
-      "jsonFile": "2026-05-14.json"
+      "jsonFile": "2026-05-14.json",
+      "timeline": {
+        "change": 377.25,
+        "bp": 26963,
+        "sp": 19197,
+        "amount": 353275,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-13",
       "title": "台股盤後籌碼儀表板 2026-05-13",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-13.xlsx",
-      "jsonFile": "2026-05-13.json"
+      "jsonFile": "2026-05-13.json",
+      "timeline": {
+        "change": -523.82,
+        "bp": 22159,
+        "sp": 17600,
+        "amount": 349320,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-12",
       "title": "台股盤後籌碼儀表板 2026-05-12",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-12.xlsx",
-      "jsonFile": "2026-05-12.json"
+      "jsonFile": "2026-05-12.json",
+      "timeline": {
+        "change": 108.26,
+        "bp": 22662,
+        "sp": 15929,
+        "amount": 298728,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-11",
       "title": "台股盤後籌碼儀表板 2026-05-11",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-11.xlsx",
-      "jsonFile": "2026-05-11.json"
+      "jsonFile": "2026-05-11.json",
+      "timeline": {
+        "change": 186.12,
+        "bp": 19523,
+        "sp": 15450,
+        "amount": 208139,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-08",
       "title": "台股盤後籌碼儀表板 2026-05-08",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-08.xlsx",
-      "jsonFile": "2026-05-08.json"
+      "jsonFile": "2026-05-08.json",
+      "timeline": {
+        "change": -329.84,
+        "bp": 18494,
+        "sp": 14943,
+        "amount": 246512,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-07",
       "title": "台股盤後籌碼儀表板 2026-05-07",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-07.xlsx",
-      "jsonFile": "2026-05-07.json"
+      "jsonFile": "2026-05-07.json",
+      "timeline": {
+        "change": 794.93,
+        "bp": 19073,
+        "sp": 16771,
+        "amount": 232571,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-06",
       "title": "台股盤後籌碼儀表板 2026-05-06",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-06.xlsx",
-      "jsonFile": "2026-05-06.json"
+      "jsonFile": "2026-05-06.json",
+      "timeline": {
+        "change": 369.56,
+        "bp": 16855,
+        "sp": 14443,
+        "amount": 267236,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-05",
       "title": "台股盤後籌碼儀表板 2026-05-05",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-05.xlsx",
-      "jsonFile": "2026-05-05.json"
+      "jsonFile": "2026-05-05.json",
+      "timeline": {
+        "change": 64.15,
+        "bp": 18286,
+        "sp": 15762,
+        "amount": 284394,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-05-04",
       "title": "台股盤後籌碼儀表板 2026-05-04",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-05-04.xlsx",
-      "jsonFile": "2026-05-04.json"
+      "jsonFile": "2026-05-04.json",
+      "timeline": {
+        "change": 1778.51,
+        "bp": 15680,
+        "sp": 14310,
+        "amount": 227927,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-04-30",
       "title": "台股盤後籌碼儀表板 2026-04-30",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-04-30.xlsx",
-      "jsonFile": "2026-04-30.json"
+      "jsonFile": "2026-04-30.json",
+      "timeline": {
+        "change": -376.87,
+        "bp": 17480,
+        "sp": 15195,
+        "amount": 416325,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-04-29",
       "title": "台股盤後籌碼儀表板 2026-04-29",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-04-29.xlsx",
-      "jsonFile": "2026-04-29.json"
+      "jsonFile": "2026-04-29.json",
+      "timeline": {
+        "change": -218.23,
+        "bp": 15947,
+        "sp": 13748,
+        "amount": 357607,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-04-28",
       "title": "台股盤後籌碼儀表板 2026-04-28",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-04-28.xlsx",
-      "jsonFile": "2026-04-28.json"
+      "jsonFile": "2026-04-28.json",
+      "timeline": {
+        "change": -94.9,
+        "bp": 17630,
+        "sp": 14836,
+        "amount": 297046,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-04-27",
       "title": "台股盤後籌碼儀表板 2026-04-27",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-04-27.xlsx",
-      "jsonFile": "2026-04-27.json"
+      "jsonFile": "2026-04-27.json",
+      "timeline": {
+        "change": 684.23,
+        "bp": 14929,
+        "sp": 13567,
+        "amount": 157275,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-04-24",
       "title": "台股盤後籌碼儀表板 2026-04-24",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-04-24.xlsx",
-      "jsonFile": "2026-04-24.json"
+      "jsonFile": "2026-04-24.json",
+      "timeline": {
+        "change": 1218.25,
+        "bp": 12367,
+        "sp": 11755,
+        "amount": 138070,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-04-23",
       "title": "台股盤後籌碼儀表板 2026-04-23",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-04-23.xlsx",
-      "jsonFile": "2026-04-23.json"
+      "jsonFile": "2026-04-23.json",
+      "timeline": {
+        "change": -164.32,
+        "bp": 13069,
+        "sp": 12992,
+        "amount": 200002,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     },
     {
       "date": "2026-04-22",
       "title": "台股盤後籌碼儀表板 2026-04-22",
       "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-04-22.xlsx",
-      "jsonFile": "2026-04-22.json"
+      "jsonFile": "2026-04-22.json",
+      "timeline": {
+        "change": 273.36,
+        "bp": 11363,
+        "sp": 11362,
+        "amount": 125723,
+        "settlement": false,
+        "long": "樣本不足",
+        "short": "樣本不足"
+      }
     }
   ],
   "canonicalSource": "report-data snapshots",

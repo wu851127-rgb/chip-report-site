@@ -1331,6 +1331,7 @@ const articleContent = document.querySelector(".strategy-details-content");
 let readerTrigger;
 function openReader(trigger, position = 0) {
   readerTrigger = trigger;
+  syncReadingDate();
   hideCardTooltip();
   returnToDesk.hidden = true;
   document.querySelector("#readerDate").textContent = state.currentDate;
@@ -3179,6 +3180,29 @@ function buildHistoryStateRail(report, previousReport, position = null) {
   return rail;
 }
 
+function bpLevel(reports, index) {
+  const amount=reports[index]?.timeline?.amount;
+  if (!Number.isFinite(amount)) return null;
+  const sample=reports.slice(index,index+45).map(r=>r.timeline?.amount).filter(Number.isFinite);
+  return midrankFromValues(sample,amount);
+}
+
+function timelineEvents(reports, index) {
+  const row = reports[index].timeline;
+  if (!row) return {};
+  const last = reports[index+1]?.timeline;
+  const events = {};
+  if (row.settlement) events.settle = "月結算";
+  if (last && row.change < 0 && [row.bp,last.bp,row.sp,last.sp].every(Number.isFinite)
+      && row.bp > last.bp && row.sp-last.sp > row.bp-last.bp) {
+    events.sp = row.settlement || last.settlement ? "SP 待驗" : "嚴格 SP";
+  }
+  const rank = bpLevel(reports,index);
+  if (rank >= 80) events.bp = "BP "+rank.toFixed(1)+"%";
+  if (row.long >= 90 || row.short >= 90) events.retail = row.long >= 90 ? "多占高" : "空占高";
+  return events;
+}
+
 function renderHistory(index) {
   const reports = index.reports ?? [];
   const months = [...new Set(reports.map((report) => dateMonth(report.date)).filter(Boolean))];
@@ -3196,8 +3220,20 @@ function renderHistory(index) {
     els.historyMonthFilter.appendChild(option);
   }
 
-  const visibleReports = reports.filter((report) => dateMonth(report.date) === state.historyMonth);
-  els.historyMeta.textContent = `${monthLabel(state.historyMonth)} · ${visibleReports.length} 筆`;
+  const filter = document.querySelector("#eventFilter").value;
+  const rules = {
+    sp: "下跌日，外資 SP 新增口數 > BP 新增口數 > 0。跨結算標為待驗。",
+    bp: "外資 BP 原始金額近 45 日相對位階達 80%，至少 20 筆，同值取中間排名。非紅爆或紫爆。",
+    retail: "散戶等值多單或空單持倉占比的近 45 日位階達 90%，不是實際占比。",
+    settle: "依每日報表的月結算標記，留意到期與換月。",
+  };
+  const rule = document.querySelector("#eventRule");
+  rule.hidden = !filter;
+  rule.textContent = rules[filter] ?? "";
+  els.historyMonthFilter.disabled = !!filter;
+  const events = new Map(reports.map((item,i)=>[item.date,timelineEvents(reports,i)]));
+  const visibleReports = reports.filter(item=>filter ? events.get(item.date)[filter] : dateMonth(item.date)===state.historyMonth);
+  els.historyMeta.textContent = (filter ? "跨月事件" : monthLabel(state.historyMonth))+" · "+visibleReports.length+" 筆";
   els.historyList.replaceChildren();
   for (const report of visibleReports) {
     const reportIndex = reports.findIndex((item) => item.date === report.date);
@@ -3212,7 +3248,8 @@ function renderHistory(index) {
     button.setAttribute("aria-label", `${report.date}｜${signals.map((signal) => signal.label).join("；")}。選擇此日期。`);
     const date = document.createElement("span");
     date.className = "history-date";
-    date.textContent = report.date.slice(5).replace("-", "/");
+    date.textContent = filter ? report.date.slice(2).replaceAll("-","/") : report.date.slice(5).replace("-", "/");
+    button.classList.toggle("event-result",!!filter);
     const copy = document.createElement("span");
     copy.className = "history-item-copy";
     copy.textContent = report.date === state.currentDate
@@ -3220,6 +3257,15 @@ function renderHistory(index) {
       : report.date === index.latestDate
         ? "最新快照"
         : "盤後快照";
+    const tags = events.get(report.date);
+    const labels = Object.values(tags);
+    if (labels.length) {
+      button.title = report.date+"｜"+labels.join("、");
+      button.setAttribute("aria-label",button.getAttribute("aria-label")+labels.join("、"));
+      copy.textContent = filter ? tags[filter] : labels[0]+(labels.length>1?" +"+(labels.length-1):"");
+      copy.classList.add("event-name");
+    }
+    if (report.date===state.currentDate) button.setAttribute("aria-current","date");
     button.append(date, buildHistoryStateRail(snapshot, previousSnapshot, position), copy);
     button.addEventListener("click", () => selectReport(report.date));
     els.historyList.appendChild(button);
@@ -3343,6 +3389,7 @@ async function loadReport(date, updateQuery = true, { revision = ++state.loadRev
     if (section.title !== "散戶") return section;
     return { ...section, retailPosition, microHistory: historyReports, microReview: state.deskViewOverrides?.[date] };
   });
+  state.exitProof?.();
   state.currentDate = date;
   if (updateQuery) {
     const url = new URL(window.location.href);
@@ -3373,6 +3420,7 @@ async function loadReport(date, updateQuery = true, { revision = ++state.loadRev
   renderHistory(state.index);
   state.dailyChart?.sync(index, date);
   state.study?.reset(report, trendPanel);
+  state.mountProof?.();
   if (shouldAnimateSnapshot) finishSnapshotTransition();
   } catch (error) {
     if (shouldAnimateSnapshot && revision === state.loadRevision) cancelSnapshotTransition();
@@ -3827,6 +3875,161 @@ function setupStudy() {
 }
 
 state.study = setupStudy();
+
+const byId = id => document.getElementById(id);
+byId("eventFilter").onchange = () => {
+  if (!state.index) return;
+  renderHistory(state.index);
+  els.historyList.scrollTop = 0;
+};
+els.historyLatestButton.addEventListener("click",()=>{byId("eventFilter").value="";});
+
+let readingBusy = false;
+function syncReadingDate() {
+  const dates = state.index.reports;
+  const i = dates.findIndex(r=>r.date===state.currentDate);
+  for(const [id,offset] of [["readOlder",1],["readNewer",-1]]) {
+    const button = byId(id);
+    const date = dates[i+offset]?.date;
+    button.disabled = readingBusy || !date;
+    button.title = date ? (offset>0?"前一交易日 ":"後一交易日 ")+date : "沒有相鄰的正式快照";
+  }
+  const review = state.deskViewOverrides?.[state.currentDate];
+  const source = !review ? "當日專文未發布，顯示策略試算" : !review.blocks?.length ? "歷史重評摘要＋策略試算" : "當日判讀";
+  byId("readerStatus").textContent = readingBusy ? "切換中…" : source+(i===0 && state.priceDate && state.priceDate>state.currentDate ? " · "+state.priceDate.slice(5)+" 僅行情" : "");
+}
+
+async function readAdjacent(offset) {
+  if(readingBusy || !reader.open) return;
+  const index = state.index.reports.findIndex(r=>r.date===state.currentDate);
+  const date = state.index.reports[index+offset]?.date;
+  if(!date) return;
+  readingBusy=true;
+  syncReadingDate();
+  const trigger=readerTrigger;
+  const ok=await selectReport(date);
+  readingBusy=false;
+  if(ok) openReader(trigger);
+  else if(reader.open) {
+    syncReadingDate();
+    byId("readerStatus").textContent=date+" 載入失敗，保留原文";
+  }
+}
+byId("readOlder").onclick=()=>readAdjacent(1);
+byId("readNewer").onclick=()=>readAdjacent(-1);
+reader.addEventListener("keydown", event=>{
+  if(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if(event.key==="ArrowLeft" || event.key==="ArrowRight") {
+    event.preventDefault();
+    readAdjacent(event.key==="ArrowLeft"?1:-1);
+  }
+});
+function cancelReadingChange() {
+  if(!readingBusy) return;
+  state.loadRevision++;
+  cancelSnapshotTransition();
+  els.refreshStatus.textContent="";
+}
+reader.addEventListener("cancel",cancelReadingChange);
+byId("readerClose").addEventListener("click",cancelReadingChange);
+
+function setupProofGuide() {
+  const topic = byId("researchTopic"), bar = byId("topicRail");
+  const put = ["外資BP金額","外資BP口數","外資SP口數","外資SP金額"];
+  const futures = "外資(大小台)期貨未平倉";
+  const paths = {
+    bp:[...put,"#optionContourPanel",futures,".retail-position-panel"],
+    sp:["加權指數漲跌",...put.slice(1,3),"#optionContourPanel",futures,".retail-position-panel"],
+    call:["外資BC金額","外資SC金額","#scPressurePanel","#optionContourPanel",futures,"加權指數漲跌"],
+    retail:[".retail-position-panel","散戶看多","散戶看空","微台散戶看多","微台散戶看空",futures,"#optionContourPanel"],
+  };
+  const panels = {"#optionContourPanel":"CALL／PUT 輪廓","#scPressurePanel":"SC 壓力",".retail-position-panel":"散戶位階",
+    ".strategy-decision-item:nth-child(2)":"最強支持",".strategy-decision-item:nth-child(3)":"主要風險",".strategy-decision-item:nth-child(4)":"失效條件"};
+  let steps=[], cursor=0, original;
+  function selectTab(name) {
+    const button=document.querySelector('[data-tab="'+name+'"]');
+    if(!button.classList.contains("is-active")) button.click();
+  }
+  function exit(restore=false) {
+    if(!steps.length) return;
+    document.body.classList.remove("proof-mode");
+    for(const {node} of steps) node.classList.remove("proof-step","proof-current");
+    steps=[];
+    topic.value="";
+    bar.hidden=true;
+    if(restore) {
+      selectTab(original.tab);
+      window.scrollTo({top:original.y,behavior:"instant"});
+      original.trigger.focus({preventScroll:true});
+    }
+  }
+  state.exitProof=exit;
+  function go(index) {
+    if(!steps[index]) return;
+    steps[cursor].node.classList.remove("proof-current");
+    cursor=index;
+    const {node,label}=steps[index];
+    selectTab(node.closest("#detailView")?"detail":"dashboard");
+    node.classList.add("proof-current");
+    const rows=state.index.reports;
+    const i=rows.findIndex(r=>r.date===state.currentDate);
+    const rank=bpLevel(rows,i);
+    const events=timelineEvents(rows,i);
+    const heading={
+      bp: "BP 位階 "+(rank==null?"樣本不足":rank.toFixed(1)+"%"),
+      sp: events.sp ?? (rows[i+1]?.timeline?"嚴格 SP 未成立":"SP 資料不足"),
+      call: "CALL 壓力查核",
+      retail: "散戶多空查核",
+    }[topic.value];
+    bar.querySelector("strong").textContent=state.currentDate+" · "+heading+" · "+(index+1)+"/"+steps.length+" ｜ "+label;
+    byId("prevProof").disabled=index===0;
+    byId("nextProof").disabled=index===steps.length-1;
+    hideCardTooltip();
+    node.scrollIntoView({block:"center",behavior:scrollBehavior()});
+  }
+  function start(key,trigger) {
+    if(!key) return exit(true);
+    if(!state.currentDate) return;
+    exit();
+    if(state.study.enabled) byId("stopLens").click();
+    topic.value=key;
+    original={tab:document.querySelector(".tab.is-active").dataset.tab,y:scrollY,trigger};
+    const cards=[...document.querySelectorAll(".view .card")];
+    for(const field of [...paths[key],...Object.keys(panels).slice(-3)]) {
+      const node=panels[field] ? document.querySelector(field) : cards.find(card=>card.studyCard?.label===field);
+      if(!node || node.hidden) continue;
+      node.classList.add("proof-step");
+      steps.push({node,label:panels[field]??field});
+    }
+    if(!steps.length) return;
+    bar.hidden=false;
+    document.body.classList.add("proof-mode");
+    cursor=0;
+    go(0);
+    byId("nextProof").focus({preventScroll:true});
+  }
+  topic.onchange=()=>start(topic.value,topic);
+  byId("prevProof").onclick=()=>go(cursor-1);
+  byId("nextProof").onclick=()=>go(cursor+1);
+  byId("exitProof").onclick=()=>exit(true);
+  byId("linkDates").addEventListener("click",()=>exit());
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && !document.querySelector("dialog[open]")) exit(true);
+  });
+  return () => {
+    topic.disabled=false;
+    for(const [id,key] of [["optionContourPanel","bp"],["scPressurePanel","call"]]) {
+      const parent=byId(id);
+      if(parent.hidden) continue;
+      const button=document.createElement("button");
+      button.className="proof-launch";
+      button.textContent=key==="bp"?"聚焦 BP 證據":"聚焦 CALL 證據";
+      button.onclick=()=>start(key,button);
+      parent.append(button);
+    }
+  };
+}
+state.mountProof=setupProofGuide();
 
 import("./taiex.js?v=12").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
