@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
-    <link rel="stylesheet" href="./styles.css?v=reading-2" />
-    <link rel="stylesheet" href="./taiex.css?v=7" />
+    <link rel="stylesheet" href="./styles.css?v=reading-3" />
+    <link rel="stylesheet" href="./taiex.css?v=8" />
   </head>
   <body>
     <div class="shell">
@@ -27,9 +27,9 @@
               <button id="refreshButton" type="button">更新</button>
             </div>
           </div>
-          <p class="history-legend" aria-label="歷史色條由左至右依序為大盤、外資期貨、選擇權輪廓與散戶位階；紅色代表走強或回補，綠色代表轉弱，粉色代表壓力或擁擠，灰色代表中性或訊號未同步。">
+          <p class="history-legend" aria-label="歷史色條由左至右依序為大盤、外資期貨、選擇權輪廓與散戶位階；紅色代表走強或回補，綠色代表轉弱，琥珀色代表壓力或擁擠，灰色代表中性或訊號未同步。">
             <span title="大盤動能">市</span><span title="外資期貨">期</span><span title="選擇權輪廓">權</span><span title="散戶位階">散</span>
-            <em>紅強／綠弱／粉壓／灰中性</em>
+            <em>紅強／綠弱／橙壓／灰中性</em>
           </p>
           <p id="refreshStatus" class="refresh-status" role="status" aria-live="polite"></p>
           <button id="retryReportButton" class="report-retry-button" type="button" hidden>重試日期載入</button>
@@ -43,9 +43,14 @@
       <main class="content">
         <section class="hero">
           <div>
-            <p class="eyebrow">Latest Snapshot</p>
             <h2 id="heroTitle">載入中...</h2>
-            <p id="heroSubtitle" class="hero-subtitle"></p>
+            <div class="hero-quote" aria-label="加權指數"><strong id="heroClose"></strong><span id="heroMove"></span></div>
+            <p id="heroBias"></p>
+            <details class="hero-method">
+              <summary>資料來源與算法</summary>
+              <p id="heroSubtitle" class="hero-subtitle"></p>
+              <p>漲跌幅以加權指數前收為基準。方向綜合期貨、選擇權與散戶籌碼判讀，詳見 Desk View。僅供研究參考。</p>
+            </details>
           </div>
           <div class="hero-side">
             <div class="status-panel">
@@ -158,6 +163,6 @@
     </aside>
 
     <button id="returnToDesk" type="button" hidden>↑ 返回判讀位置</button>
-    <script type="module" src="./app.js?v=reading-2"></script>
+    <script type="module" src="./app.js?v=reading-3"></script>
   </body>
 </html>

@@ -661,14 +661,22 @@ function buildForeignOptionHeatCell(optionSnapshot, indexChange) {
   const head = document.createElement("div");
   head.className = "market-pulse-cell-head";
   const name = document.createElement("span");
-  name.textContent = "外資選擇權溫度";
+  name.textContent = "外資 CALL（仟元）";
   const tag = document.createElement("span");
   tag.className = "market-pulse-tag";
   tag.textContent = signal;
   head.append(name, tag);
 
   const primary = document.createElement("strong");
-  primary.textContent = `CALL ${formatSignedNumber(optionSnapshot.callPressure)}`;
+  const {callPressure: net, callChange: delta} = optionSnapshot;
+  const prior = net - delta;
+  const side = value => value > 0 ? "賣方" : "買方";
+  const amount = value => renderValue(Math.abs(value), "#,##0");
+  primary.textContent = net ? side(net) + "優勢 " + amount(net) : "買賣平衡";
+  const movement = document.createElement("p");
+  movement.textContent = !delta ? "較前日持平" : !net ? "前日" + side(prior) + "優勢歸零"
+    : net * prior < 0 ? "由" + side(prior) + "轉" + side(net) + "，淨差變動 " + amount(delta)
+    : "較前日" + (Math.abs(net) > Math.abs(prior) ? "擴大 " : "縮小 ") + amount(delta);
   const summary = document.createElement("p");
   summary.textContent = `BC ${renderValue(optionSnapshot.bcRank, "0.0")}% 位階｜SC ${renderValue(optionSnapshot.scRank, "0.0")}% 位階`;
 
@@ -677,13 +685,13 @@ function buildForeignOptionHeatCell(optionSnapshot, indexChange) {
   const positions = document.createElement("p");
   positions.textContent = `BC ${renderValue(optionSnapshot.bcAmount, "#,##0")}｜SC ${renderValue(optionSnapshot.scAmount, "#,##0")} 仟元`;
   const formula = document.createElement("p");
-  formula.textContent = "溫度以近45筆 BC／SC 金額中間排名衡量；CALL 壓力＝SC－BC。";
+  formula.textContent = "溫度以近45筆 BC／SC 金額中間排名衡量；CALL 壓力＝SC－BC，正為賣方占優，負為買方占優。主數字顯示差額絕對值。";
   const reading = document.createElement("p");
   reading.textContent = isAlert
     ? "雙高、SC 偏高與壓力擴大同步發生，且價格未延續，升級為回測風險。"
     : "雙高只表示槓桿集中；需再由壓力增減與價格延續確認，不單獨判定反轉。";
   detail.append(positions, formula, reading);
-  item.append(head, primary, summary, detail);
+  item.append(head, primary, movement, summary, detail);
   bindResearchRelationInteraction(item);
   return item;
 }
@@ -1138,6 +1146,7 @@ function buildMarketPulse(report, strategy, optionSnapshot, retailPosition) {
 function buildDecisionFocus(report, strategy) {
   const summary = buildDecisionSummary(strategy, report.date);
   const outlook = summary.outlook;
+  renderHeroQuote(report, outlook);
   const panel = els.decisionFocus;
   panel.replaceChildren();
   panel.hidden = false;
@@ -2902,10 +2911,27 @@ function buildRetailPositionPanel(position) {
     points.set(index, point);
   });
   if (history.length) updateSelected(0);
+  let touchId = null;
+  function scrub(event) {
+    if (event.pointerId !== touchId) return;
+    const {left, width} = historyTrack.getBoundingClientRect();
+    const column = Math.floor((event.clientX - left) * history.length / width);
+    updateSelected(Math.max(0, Math.min(history.length - 1, history.length - 1 - column)));
+  }
+  historyTrack.addEventListener("pointerdown", event => {
+    if (!history.length || !event.isPrimary || event.pointerType === "mouse") return;
+    touchId = event.pointerId;
+    historyTrack.setPointerCapture(touchId);
+    scrub(event);
+  });
+  historyTrack.addEventListener("pointermove", scrub);
+  historyTrack.addEventListener("lostpointercapture", event => {
+    if (touchId === event.pointerId) touchId = null;
+  });
 
   const note = document.createElement("p");
   note.className = "retail-position-note";
-  note.textContent = `藍色為多單，橘色為空單，正負號表示增減，不代表行情方向。點選柱狀圖或用日期兩側的箭頭切換交易日。水位以等值多空持倉占比計算，速度以等值多空單日變動率的絕對強度排名；結算日已排除到期契約。`;
+  note.textContent = `藍色為多單，橘色為空單，正負號表示增減，不代表行情方向。點選或左右滑動柱狀圖，也可用日期兩側的箭頭切換交易日。水位以等值多空持倉占比計算，速度以等值多空單日變動率的絕對強度排名；結算日已排除到期契約。`;
   panel.appendChild(note);
   return panel;
 }
@@ -3352,6 +3378,22 @@ function cancelSnapshotTransition() {
   state.snapshotTransitionTimer = null;
 }
 
+function renderHeroQuote(report, outlook) {
+  const close = document.querySelector("#heroClose");
+  if (!close) return;
+  const move = document.querySelector("#heroMove");
+  const value = getReportCardValue(report, "加權指數");
+  const change = getReportCardValue(report, "加權指數漲跌");
+  const pct = getReportCardValue(report, "加權指數漲跌幅(%)");
+  close.textContent = Number.isFinite(value) ? renderValue(value, "#,##0.00") : "—";
+  move.textContent = Number.isFinite(change) ? formatSignedNumber(change, 2) +
+    (Number.isFinite(pct) ? " (" + formatSignedNumber(pct, 2) + "%)" : "") : "";
+  move.dataset.tone = change > 0 ? "bull" : change < 0 ? "bear" : "neutral";
+  document.querySelector("#heroBias").textContent = outlook?.assessed
+    ? (outlook.reviewType === "retrospective" ? "歷史重評 · " : "") + outlook.label + "｜" + outlook.qualifier
+    : outlook.label;
+}
+
 function renderHeroTitle(title) {
   const normalizedTitle = String(title ?? "");
   const dateMatch = normalizedTitle.match(/^(.*?)(\d{4}-\d{2}-\d{2})$/);
@@ -3363,7 +3405,7 @@ function renderHeroTitle(title) {
 
   const titleText = document.createElement("span");
   titleText.className = "hero-title-text";
-  titleText.textContent = dateMatch[1].trim();
+  titleText.textContent = dateMatch[2] === state.index?.latestDate ? "最新籌碼" : "歷史快照";
 
   const dateText = document.createElement("span");
   dateText.className = "hero-title-date";
@@ -3489,7 +3531,7 @@ function showPriceDate(date, latestQuote = null) {
   if(state.index) renderStatus(state.index,state.currentDate);
 }
 
-import("./taiex.js?v=9").then(({ createChart }) => {
+import("./taiex.js?v=10").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
     fetchJson, selectReport, onPriceDate:showPriceDate,
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),
@@ -3500,4 +3542,5 @@ import("./taiex.js?v=9").then(({ createChart }) => {
 loadIndex().catch((error) => {
   els.heroTitle.textContent = "資料載入失敗";
   els.heroSubtitle.textContent = error.message;
+  els.heroSubtitle.closest("details").open = true;
 });

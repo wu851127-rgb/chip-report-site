@@ -46,6 +46,10 @@ function bucket(date, unit) {
   return d.toISOString().slice(0,10);
 }
 
+export function replayRows(rows, cutoff) {
+  return cutoff ? rows.filter(d=>d.date<=cutoff) : rows;
+}
+
 export function candles(rows, history, unit, adjusted) {
   if(!rows.length || (unit==="日" && !adjusted)) return rows;
   const last=rows.at(-1);
@@ -92,14 +96,16 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
       <button class="tx-fold" aria-expanded="true" aria-controls="txBody">收合</button>
     </div>
     <div id="txBody">
+      <div class="tx-scope" role="status"></div>
       <div id="txOptions">
       <div class="tx-modes">
         <div class="tx-range" role="group" aria-label="K 線週期">
           <button data-unit="日">日 K</button><button data-unit="週">週 K</button><button data-unit="月">月 K</button>
         </div>
         <div class="tx-range" role="group" aria-label="指數基準">
-          <button data-basis="raw">原始指數</button><button data-basis="adjusted" title="依證交所報酬指數與價格指數的每日比值換算，以最新收盤為基準">還原權息（推算）</button>
+          <button data-basis="raw">原始指數</button><button data-basis="adjusted" title="依證交所報酬指數與價格指數的每日比值換算，以顯示資料末日收盤為基準">還原權息（推算）</button>
         </div>
+        <button class="tx-replay" type="button">查看後續</button>
         <label class="tx-jump">跳至 <input type="month" aria-label="跳至指定月份"></label>
       </div>
       <div class="tx-note" role="status"></div>
@@ -171,6 +177,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   fields.put.parentElement.title="外資買進賣權未平倉口數減去賣出賣權未平倉口數，並非 SP 訊號";
   let index, rows=[], view=[], selected, locked, preview, pending, generation=0, days=60;
   let scale, overlay, frame, pointer, gesture, reportDate, left=0;
+  let replay=false;
   let unit="日", adjusted=false, history=[], series=[];
   const spans={"日":[20,60,120,0],"週":[8,16,26,52,0],"月":[3,6,12,36,60,0]};
   const axis=date=>unit==="月" || count()>(unit==="日"?250:52)?date.slice(2,7).replace("-","/"):date.slice(5).replace("-","/");
@@ -208,13 +215,13 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     if(row.archive) {
       values.status="歷史行情｜無對應籌碼，報表仍為 "+reportDate;
     } else if(!pending && rows.at(-1).priceOnly && row.priceOnly) {
-      values.status="日線 "+rows.at(-1).date+" · 籌碼待更新 ｜ 報表 "+reportDate;
+      values.status="日線 "+row.date+" · 籌碼待更新 ｜ 報表 "+reportDate;
     }
     values.asof="";
     if(row.turnover==null) values.amount="待更新";
     if(unit!=="日") {
       values.date=row.start.replaceAll("-","/")+" 至 "+row.date.slice(5).replace("-","/");
-      values.asof=(row.partial?"起始資料不完整 · ":"")+(row===series.at(-1)?"最新一期截至 "+row.date+" · ":"")+
+      values.asof=(row.partial?"起始資料不完整 · ":"")+(row===series.at(-1)?(replay?"回放截至 ":"最新一期截至 ")+row.date+" · ":"")+
         "成交額為區間合計"+(row.archive?"":" ｜ 籌碼取 "+row.date+(row.priceOnly?"（待更新）":" 單日快照"));
     }
     for (const n of periods) {
@@ -311,16 +318,22 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   }
 
   function range(reset=false) {
-    const ready=history.length>0 && [...history,...rows].every(d=>Number.isFinite(d.tr)&&d.tr>0);
+    const source=replayRows(rows,replay?reportDate:null);
+    const toggle=$(".tx-replay");
+    toggle.hidden=rows.at(-1).date<=reportDate;
+    toggle.textContent=replay?"查看後續走勢":"回放至報表日";
+    $(".tx-scope").textContent=replay?"歷史回放 · "+unit+" K 與均線僅計至 "+reportDate:
+      toggle.hidden?"":"完整走勢 · 含報表日 "+reportDate+" 之後的行情";
+    const ready=history.length>0 && [...history,...source].every(d=>Number.isFinite(d.tr)&&d.tr>0);
     if(!ready) adjusted=false;
-    series=candles(rows,history,unit,adjusted);
+    series=candles(source,history,unit,adjusted);
     const at=series.findIndex(d=>d.date>=selected);
     if(at<0) return;
     $("h2 small").textContent=unit+" K"+(adjusted?" · 還原權息（推算）":"");
-    jump.min=rows[0].date.slice(0,7);
-    jump.max=rows.at(-1).date.slice(0,7);
-    $(".tx-note").textContent=(rows[0].archive?"":"長期行情暫不可用，僅顯示報表期間。")+(!ready?"報酬指數尚未齊備，目前顯示原始指數。":
-      adjusted?"以 "+rows.at(-1).date+" 收盤為基準，按每日報酬指數比值推算。籌碼仍為原始資料。":"");
+    jump.min=source[0].date.slice(0,7);
+    jump.max=source.at(-1).date.slice(0,7);
+    $(".tx-note").textContent=(source[0].archive?"":"長期行情暫不可用，僅顯示報表期間。")+(!ready?"報酬指數尚未齊備，目前顯示原始指數。":
+      adjusted?"以 "+source.at(-1).date+" 收盤為基準，按每日報酬指數比值推算。籌碼仍為原始資料。":"");
     root.querySelectorAll("[data-unit]").forEach(el=>el.setAttribute("aria-pressed",el.dataset.unit===unit));
     root.querySelectorAll("[data-basis]").forEach(el=>{
       el.disabled=!ready && el.dataset.basis==="adjusted";
@@ -455,7 +468,8 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     if(targetReport===reportDate && !pending) {
       selected=date;
       locked=latest || date>index.latestDate || locked===date?null:date;
-      if(latest && !body.hidden) draw();
+      if(latest && replay) { replay=false; range(true); }
+      else if(latest && !body.hidden) draw();
       else update();
       return true;
     }
@@ -491,9 +505,19 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     else return;
     e.preventDefault();
   });
+  $(".tx-replay").onclick=()=>{
+    if(pending) return;
+    endGesture();
+    clearPointer();
+    preview=locked=null;
+    selected=reportDate;
+    replay=!replay;
+    range(true);
+    if(!replay) { setView(left+Math.floor(count()/3)); draw(); }
+  };
   jump.onchange=()=>{
     if(!jump.value || !jump.validity.valid || pending) return;
-    const row=rows.findLast(d=>d.date.startsWith(jump.value));
+    const row=rows.findLast(d=>d.date.startsWith(jump.value) && (!replay || d.date<=reportDate));
     if(!row) return;
     endGesture();
     clearPointer();
@@ -587,7 +611,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
   }
   function appendPrices(extra) {
       if(extra?.version===1 && Array.isArray(extra.rows) && rows.at(-1)?.date>=index.latestDate) {
-        const follow=left===maxLeft() && reportDate===index.latestDate && !locked && !pending;
+        const follow=!replay && left===maxLeft() && reportDate===index.latestDate && !locked && !pending;
         const last=rows.at(-1).date;
         for(const d of extra.rows) {
           if(!d || typeof d.date!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) break;
@@ -621,19 +645,17 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     plot.focus({preventScroll:true});
   },sync(nextIndex,date) {
     const request=pending?.date===date?pending:null;
+    replay=!request?.latest && date<nextIndex.latestDate;
     reportDate=date;
     selected=request?.selected ?? date;
     locked=request && !request.latest && selected===date?date:null;
     pending=null;
-    if(!request) {
-      endGesture();
-      clearPointer();
-      preview=null;
-    }
+    endGesture();
+    clearPointer();
+    preview=null;
     if(nextIndex!==index) {
       index=nextIndex;
       load();
-    } else if(request && view.length && !root.classList.contains("is-unavailable")) update();
-    else if(rows.length) display(true);
+    } else if(rows.length) display(true);
   }};
 }
