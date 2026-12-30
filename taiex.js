@@ -282,7 +282,7 @@ export function createChart(root,{fetchJson,selectReport,outlook,onPriceDate}) {
     const bar=clamp(step*.62,1,18);
     const marks=[`<rect class="tx-selection" width="${step}" height="${bottom}" fill="#84cfe3" opacity=".09"/>`];
     view.forEach((d,i)=>{
-      const cx=x(i), color=d.close>d.open?"#ff6d68":d.close<d.open?"#32c993":"#b8c8d6";
+      const cx=x(i), color=d.close>d.open?"var(--bull)":d.close<d.open?"var(--bear)":"var(--neutral)";
       const vol=32*d.turnover/maxVolume;
       if ((Math.floor(left)+i)%spacing===0 && cx>=0 && cx<right-18) {
         parts.push(`<path class="tx-grid" stroke-dasharray="2 5" d="M${cx} 0V${bottom}"/>`,

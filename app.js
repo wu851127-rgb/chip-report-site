@@ -1226,31 +1226,8 @@ function escapeHtml(value) {
 }
 
 function stylizeStrategyBody(body, tone) {
-  let html = escapeHtml(body);
-  const replacements = [
-    { pattern: /雙紫爆/g, cls: "desk-risk" },
-    { pattern: /驚驚漲末段/g, cls: "desk-risk" },
-    { pattern: /高檔整理/g, cls: "desk-risk" },
-    { pattern: /中期整理/g, cls: "desk-risk" },
-    { pattern: /高槓桿/g, cls: "desk-risk" },
-    { pattern: /回測整理/g, cls: "desk-risk" },
-    { pattern: /5-8%/g, cls: "desk-risk" },
-    { pattern: /風險回收/g, cls: "desk-risk" },
-    { pattern: /部位調整/g, cls: "desk-risk" },
-    { pattern: /動態避險/g, cls: "desk-focus" },
-    { pattern: /逆勢布局/g, cls: "desk-bull" },
-    { pattern: /逆勢布局型態/g, cls: "desk-bull" },
-    { pattern: /積極偏多/g, cls: "desk-bull" },
-    { pattern: /偏多/g, cls: "desk-bull" },
-    { pattern: /短線相對低點/g, cls: "desk-bull" },
-    { pattern: /5% 上下甚至更大的回測整理/g, cls: "desk-risk" },
-  ];
-
-  for (const { pattern, cls } of replacements) {
-    html = html.replace(pattern, (match) => `<span class="${cls}">${match}</span>`);
-  }
-
-  const sentences = html
+  // A direction mentioned in a conditional or negation is not a signal.
+  const sentences = escapeHtml(body)
     .split(/(?<=。)/)
     .map((sentence) => sentence.trim())
     .filter(Boolean);
@@ -1336,6 +1313,41 @@ function bindDeskEvidenceLinks() {
 
 const returnToDesk = document.querySelector("#returnToDesk");
 const scrollBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+const reader = document.querySelector("#researchReader");
+const articleContent = document.querySelector(".strategy-details-content");
+let readerTrigger;
+function openReader(trigger, position = 0) {
+  readerTrigger = trigger;
+  hideCardTooltip();
+  returnToDesk.hidden = true;
+  document.querySelector("#readerDate").textContent = state.currentDate;
+  document.querySelector("#readerTitle").textContent = document.querySelector("#heroBias").textContent;
+  document.querySelector("#readerQuote").textContent = "加權指數  " + document.querySelector("#heroClose").textContent + "   " + document.querySelector("#heroMove").textContent;
+  reader.append(articleContent);
+  reader.showModal();
+  reader.scrollTop = position;
+  updateProgress();
+}
+
+function closeReader() {
+  reader.close();
+  els.strategyDetails.append(articleContent);
+  readerTrigger.focus({preventScroll:true});
+}
+
+function updateProgress() {
+  const max = reader.scrollHeight - reader.clientHeight;
+  reader.querySelector("progress").value = max > 0 ? reader.scrollTop / max * 100 : 100;
+  const line = reader.querySelector(".reader-tools").getBoundingClientRect().bottom + 36;
+  const chapters = [...reader.querySelectorAll(".strategy-block")];
+  const index = max > 0 && reader.scrollTop >= max - 1 ? chapters.length - 1
+    : Math.max(0, chapters.findLastIndex(section => section.getBoundingClientRect().top <= line));
+  reader.querySelectorAll("#deskSections button").forEach((link, i) => {
+    if (i === index) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+
 let evidenceTimer;
 function jumpToResearchEvidence(groups, origin) {
   hideCardTooltip();
@@ -1350,11 +1362,20 @@ function jumpToResearchEvidence(groups, origin) {
     ["foreign-call","foreign-put"].includes(groups[0]) ? ".option-contour-panel" : null;
   const target = (specific && matches.find(node=>node.matches(specific))) || matches[0];
   if (origin && target) {
+    const fromReader = reader.open;
+    const position = reader.scrollTop;
+    if (fromReader) closeReader();
     const offset = origin.getBoundingClientRect().top;
     returnToDesk.hidden = false;
     returnToDesk.onclick = () => {
       returnToDesk.hidden = true;
       if (!origin.isConnected) return;
+      if (fromReader) {
+        readerTrigger.scrollIntoView({block:"center",behavior:"instant"});
+        openReader(readerTrigger, position);
+        origin.focus({preventScroll:true});
+        return;
+      }
       origin.focus({preventScroll:true});
       window.scrollBy({top:origin.getBoundingClientRect().top-offset, behavior:scrollBehavior()});
     };
@@ -2060,6 +2081,8 @@ function renderStrategy(report, historyReports = []) {
         blocks: mergeStrategyBlocks(calculatedStrategy.blocks, dateOverride.blocks),
       }
     : calculatedStrategy;
+  if (reader.open) closeReader();
+  document.querySelectorAll(".reader-launch").forEach(button => button.disabled = false);
   els.strategyPanel.hidden = false;
   els.strategyPanel.classList.remove("tone-bull", "tone-bear", "tone-risk", "tone-neutral");
   // Context stays neutral; direction and risk have their own explicitly labeled cards.
@@ -3492,6 +3515,23 @@ els.retryReportButton.addEventListener("click", () => {
   if (state.failedDate) selectReport(state.failedDate);
 });
 
+document.querySelectorAll(".reader-launch").forEach(button => {
+  button.onclick = () => openReader(button);
+});
+document.querySelector("#readerClose").onclick = closeReader;
+reader.oncancel = event => {
+  event.preventDefault();
+  closeReader();
+};
+reader.onscroll = updateProgress;
+document.querySelector("#readerSize").onclick = event => {
+  const current = [...reader.querySelectorAll(".strategy-block")].find(block => block.getBoundingClientRect().bottom > 64);
+  const before = current?.getBoundingClientRect().top;
+  event.currentTarget.setAttribute("aria-pressed", reader.classList.toggle("large"));
+  if (current && before < 64) reader.scrollTop += current.getBoundingClientRect().top - before;
+  updateProgress();
+};
+
 bindTabs();
 els.tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.classList.contains("is-active"))));
 els.historyMonthFilter.addEventListener("change", () => {
@@ -3531,7 +3571,7 @@ function showPriceDate(date, latestQuote = null) {
   if(state.index) renderStatus(state.index,state.currentDate);
 }
 
-import("./taiex.js?v=10").then(({ createChart }) => {
+import("./taiex.js?v=11").then(({ createChart }) => {
   state.dailyChart = createChart(document.querySelector("#taiex"), {
     fetchJson, selectReport, onPriceDate:showPriceDate,
     outlook: date => buildDirectionalOutlook(state.deskViewOverrides?.[date] ?? {}, date),

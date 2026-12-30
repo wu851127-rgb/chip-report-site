@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
-    <link rel="stylesheet" href="./styles.css?v=reading-3" />
+    <link rel="stylesheet" href="./styles.css?v=reading-4" />
     <link rel="stylesheet" href="./taiex.css?v=8" />
   </head>
   <body>
@@ -46,8 +46,11 @@
             <h2 id="heroTitle">載入中...</h2>
             <div class="hero-quote" aria-label="加權指數"><strong id="heroClose"></strong><span id="heroMove"></span></div>
             <p id="heroBias"></p>
+            <button type="button" class="reader-launch" aria-haspopup="dialog" disabled>研究閱讀模式</button>
             <details class="hero-method">
               <summary>資料來源與算法</summary>
+              <div class="color-guide"><span>紅｜上漲、偏多或正變動</span><span>綠｜下跌、偏空或負變動</span><span>琥珀｜壓力與提醒</span><span>藍｜操作與定位</span><span>灰｜中性或待確認</span></div>
+              <p>增減不代表多空方向。散戶圖以藍、橘區分多空持倉，均線顏色只區分週期。</p>
               <p id="heroSubtitle" class="hero-subtitle"></p>
               <p>漲跌幅以加權指數前收為基準。方向綜合期貨、選擇權與散戶籌碼判讀，詳見 Desk View。僅供研究參考。</p>
             </details>
@@ -89,6 +92,7 @@
           <article id="strategyPanel" class="strategy-panel" hidden>
             <div class="strategy-top">
               <p class="strategy-kicker">Desk View</p>
+              <button type="button" class="reader-launch" aria-haspopup="dialog">專注閱讀</button>
               <div class="strategy-signals">
                 <span id="strategyFlag" class="strategy-flag" hidden></span>
                 <span id="strategyTone" class="strategy-tone">中性</span>
@@ -163,6 +167,19 @@
     </aside>
 
     <button id="returnToDesk" type="button" hidden>↑ 返回判讀位置</button>
-    <script type="module" src="./app.js?v=reading-3"></script>
+    <dialog id="researchReader" aria-labelledby="readerTitle">
+      <header class="reader-tools">
+        <span id="readerDate"></span>
+        <button type="button" id="readerSize" aria-pressed="false">大字</button>
+        <button type="button" id="readerClose" autofocus>退出閱讀</button>
+        <progress aria-label="閱讀進度" max="100" value="0"></progress>
+      </header>
+      <div class="reader-heading">
+        <p>DESK VIEW</p>
+        <h2 id="readerTitle"></h2>
+        <div id="readerQuote"></div>
+      </div>
+    </dialog>
+    <script type="module" src="./app.js?v=reading-4"></script>
   </body>
 </html>
