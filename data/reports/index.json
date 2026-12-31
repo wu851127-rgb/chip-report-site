@@ -1,7 +1,22 @@
 {
-  "latestDate": "2026-12-30",
-  "generatedAt": "2026-12-31T00:35:38.963Z",
+  "latestDate": "2026-12-31",
+  "generatedAt": "2026-12-31T15:15:22.453Z",
   "reports": [
+    {
+      "date": "2026-12-31",
+      "title": "台股盤後籌碼儀表板 2026-12-31",
+      "xlsxHref": "./outputs/chip-report/台股盤後籌碼_2026-12-31.xlsx",
+      "jsonFile": "2026-12-31.json",
+      "timeline": {
+        "change": -240.64,
+        "bp": 14611,
+        "sp": 14181,
+        "amount": 483934,
+        "settlement": false,
+        "long": 78.9,
+        "short": 21.1
+      }
+    },
     {
       "date": "2026-12-30",
       "title": "台股盤後籌碼儀表板 2026-12-30",
