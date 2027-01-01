@@ -938,6 +938,92 @@ function buildDailyDeskChange(report, historyReports, strategy, overrides = {}, 
   };
 }
 
+// Both views use the adjacent indexed session, never the next available cache entry.
+function sessionPair(report, history, index) {
+  const priorDate = (index?.reports ?? []).map(r => r.date).filter(d => d < report.date).sort().at(-1);
+  const previous = history.find(r => r.date === priorDate);
+  const cards = [report, previous].map(r => new Map(collectAllCardsFromReport(r).map(c =>
+    [c.label, typeof c.value === "string" && !c.value.trim() ? null : numericValue(c.value)])));
+  function metric(label) {
+    const [now, before] = cards.map(map => map.get(label) ?? null);
+    return { now, before, delta: Number.isFinite(now) && Number.isFinite(before) ? now - before : null };
+  }
+  return { priorDate, previous, metric, settlement: isSettlementReport(report) || isSettlementReport(previous) };
+}
+
+function priorChecks(pair, review) {
+  const { previous, priorDate, metric, settlement } = pair;
+  if (!previous) return { reason: priorDate ? "前一交易日快照未載入，不跨日補比。" : "首筆快照，尚無前一交易日。" };
+  if (review?.outlook?.reviewType === "retrospective") return { reason:"前一交易日為歷史重評，不作事前觀點驗證。" };
+  if (review?.outlook?.asOfDate && review.outlook.asOfDate !== priorDate) return { reason:"判讀日期不符，略過驗證。" };
+  const source = review?.summary?.validation || review?.blocks?.find(b => deskKey(b.label) === "驗證重點")?.text;
+  if (!source) return { reason:"前一交易日未留存驗證條件，不以策略試算補寫。" };
+  const rows = [];
+  const number = value => value.toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const close = metric("加權指數").now;
+  // Use the close only for explicit recovery targets, not vague retests or support.
+  const target = source.match(/(?:^|[，、；。]|能否|並)(?:收復|收回|收穩|站回)(\d{1,3}(?:,\d{3})+|\d{4,5})(\.\d{2})?(?=點|[，、；。]|$)(?!點?至)/);
+  const recovery = source.match(/(?:^|[，、；。與及看]|能否回收)(\d{2},\d{3}\.\d{2})(?:至(\d{2},\d{3}\.\d{2}))?點?回收/);
+  if (recovery) {
+    const limits = recovery.slice(1).filter(Boolean).map(v => Number(v.replaceAll(",", ""))).sort((a,b)=>a-b);
+    const top = limits.at(-1);
+    const inside = close != null && close >= limits[0] && close < top;
+    rows.push(["收盤回收 " + limits.map(number).join(" 至 "),close == null ? "缺收盤價" : number(close)+" 點",close == null ? null : inside ? "partial" : close >= top]);
+  } else if (target) {
+    const level = Number(target[1].replaceAll(",", "") + (target[2] ?? ""));
+    if (Number.isFinite(level)) rows.push(["收盤 ≥ " + number(level), close == null ? "缺收盤價" : number(close) + " 點", close == null ? null : close >= level]);
+  }
+  function check(label, value, met) {
+    rows.push([label, value == null ? "缺相鄰口數" : formatSignedNumber(value) + " 口",
+      settlement || value == null ? null : met]);
+  }
+  const bc = metric("外資BC口數").delta, sc = metric("外資SC口數").delta;
+  const futures = metric("外資(大小台)期貨未平倉");
+  if (/(?:^|[，、；。且及]|搭配)若?(?:外資)?BC(?:口數)?(?:回升|回增|恢復增倉|重新增加|增倉延續)(?=[，、；。且及]|$)/.test(source)) {
+    check("外資 BC 口數回升",bc,bc > 0);
+  }
+  if (/(?:^|[，、；。且及與]|搭配)若?(?:外資)?期貨(?:淨空(?:縮減|收斂|再縮|續縮)|(?:轉|續|恢復|持續|重新)?減空(?:延續)?|回補能否延續)(?=[，、；。且及]|$)/.test(source) && futures.before < 0) {
+    check("外資淨空縮減（淨額日差）",futures.delta,futures.delta > 0);
+  } else if (/期貨(?:淨空)?是否停止(?:加空|擴張)/.test(source) && futures.before < 0) {
+    check("外資淨空未擴大（淨額日差）",futures.delta,futures.delta >= 0);
+  }
+  if (/(?:^|[，、；。且及])(?:外資)?CALL淨多(?:回升|擴大)(?=[，、；。且及]|$)/.test(source)) {
+    const diff = bc == null || sc == null ? null : bc - sc;
+    check("CALL 淨多回升（BC − SC）",diff,diff > 0 && metric("外資BC口數").now > metric("外資SC口數").now);
+  }
+  if (/微台(?:多單|\d)[\d,]*(?:是否|能否)?(?:續降|轉降|再退潮|退潮)/.test(source)) {
+    const micro = metric("微台散戶看多").delta;
+    check("微台散戶多單減少",micro,micro < 0);
+  }
+  return { source, rows };
+}
+
+function viewText(tag, text, name) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (name) node.className = name;
+  return node;
+}
+
+function renderPriorReview(report, history) {
+  const pair = sessionPair(report, history, state.index);
+  const review = state.deskViewOverrides?.[pair.priorDate];
+  const { source, reason, rows } = priorChecks(pair, review);
+  const panel = document.querySelector("#priorReview");
+  panel.replaceChildren(viewText("h3","昨日觀點驗證"), viewText("time",pair.priorDate ? pair.priorDate+" → "+report.date : report.date));
+  if (reason) return panel.append(viewText("p",reason));
+  panel.append(viewText("blockquote",source));
+  for (const [name, value, pass] of rows) {
+    const line = document.createElement("div");
+    line.append(viewText("span",name),viewText("strong",value),
+      pass === "partial" ? viewText("span","部分回收","pending") :
+        viewText("span",pass == null ? "待確認" : pass ? "已達成" : "未達成",pass == null ? "pending" : pass ? "met" : "miss"));
+    panel.append(line);
+  }
+  const limit = rows.length ? "僅核對本日收盤與口數日差，不代表多日站穩或整體預測成敗。未列條件請對照原文。" : "未辨識到可直接核對的條件，請依原文判讀。";
+  panel.append(viewText("p",(pair.settlement ? "跨結算，部位變化可能含換月，口數不判定。":"")+limit));
+}
+
 function renderDeskContext(report, strategy, historyReports) {
   const summary = buildDecisionSummary(strategy, report.date);
   els.strategyContext.replaceChildren();
@@ -2103,6 +2189,7 @@ function renderStrategy(report, historyReports = []) {
   els.strategyFlag.hidden = true;
   els.strategyTone.hidden = true;
   renderDeskContext(report, strategy, historyReports);
+  renderPriorReview(report, historyReports);
   const blocks = strategy.blocks ?? [{ label: "Desk View", text: strategy.body }];
   const summary = buildDecisionSummary(strategy, report.date);
   const outlook = summary.outlook;
@@ -2725,7 +2812,12 @@ function buildCard(card, sectionTitle = "") {
   }
   node.querySelector(".card-label").textContent = card.label ?? "";
   node.querySelector(".card-value").textContent = renderValue(card.value, card.numFmt ?? "");
-  node.querySelector(".card-note").textContent = card.note ?? "";
+  const note = node.querySelector(".card-note");
+  note.textContent = card.note ?? "";
+  if (/^[\d(+-][\d\s,().%+*/-]*[+*/-][\d\s,().%+*/-]*$/.test(note.textContent.trim())) {
+    note.textContent = "查看算式";
+    note.classList.add("formula-hint");
+  }
   node.studyCard = { ...card, section: sectionTitle };
   bindCardInteraction(node, card, sectionTitle);
   return node;
@@ -3092,10 +3184,70 @@ function buildSection(section) {
   const microPanel = buildMicroPathPanel(section.microHistory, section.microReview);
   if (microPanel) grid.before(microPanel);
   if (retailPanel) grid.before(retailPanel);
+  if (retailPanel || microPanel || section.title?.includes("選擇權")) {
+    const fold = document.createElement("button");
+    fold.className = "fold-cards";
+    const setOpen = open => {
+      fold.setAttribute("aria-expanded", String(open));
+      fold.textContent = open ? "收合明細" : "展開明細";
+    };
+    setOpen(true);
+    fold.onclick = () => setOpen(fold.getAttribute("aria-expanded") !== "true");
+    node.querySelector(".section-head").append(fold);
+  }
   for (const card of section.cards ?? []) {
     grid.appendChild(buildCard(card, section.title ?? ""));
   }
   return node;
+}
+
+function setOptionLayout(mode) {
+  document.querySelector("#detailView").classList.toggle("matrix-mode",mode === "matrix");
+  document.querySelector("#matrixNote").hidden = mode !== "matrix";
+  for (const button of document.querySelectorAll(".option-display button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.layout === mode));
+  }
+  hideCardTooltip();
+}
+
+function renderOptionMatrices(report, history) {
+  const { metric, priorDate, previous, settlement } = sessionPair(report,history,state.index);
+  const note = document.querySelector("#matrixNote");
+  note.textContent = report.date + (previous ? " ｜ 日差相較 " + priorDate : " ｜ 缺前一交易日快照，日差留空")
+    + "。日差不隨自訂基準改變；基準比較及增幅比例請切回卡片。"
+    + (settlement ? "跨結算，日差可能包含到期與換月。" : "");
+  for (const section of document.querySelectorAll("#detailSections .section-block")) {
+    const title = section.querySelector("h3").textContent;
+    const actor = title.match(/^(外資|自營)選擇權/)?.[1];
+    if (!actor) continue;
+    section.classList.add("has-matrix");
+    const table = document.createElement("table");
+    table.className = "option-matrix";
+    table.setAttribute("aria-label", actor + "選擇權未平倉 " + report.date);
+    const header = table.createTHead().insertRow();
+    for (const text of ["部位","未平倉（口）","日差（口）","金額（仟元）","日差（仟元）"]) {
+      const th = viewText("th",text);
+      th.scope = "col";
+      header.append(th);
+    }
+    const body = table.createTBody();
+    for (const [key,name] of [["BC","買進買權"],["SC","賣出買權"],["BP","買進賣權"],["SP","賣出賣權"]]) {
+      const row = body.insertRow();
+      const th = viewText("th",key);
+      th.scope = "row";
+      th.append(viewText("small",name));
+      row.append(th);
+      for (const unit of ["口數","金額"]) {
+        const { now, delta } = metric(actor+key+unit);
+        const cell = row.insertCell();
+        cell.textContent = now == null ? "—" : now.toLocaleString("zh-TW");
+        const change = row.insertCell();
+        change.textContent = delta === 0 ? "0" : formatSignedNumber(delta);
+        change.className = delta > 0 ? "increase" : delta < 0 ? "decrease" : "";
+      }
+    }
+    section.append(table);
+  }
 }
 
 function renderSections(container, sections) {
@@ -3201,6 +3353,162 @@ function timelineEvents(reports, index) {
   if (rank >= 80) events.bp = "BP "+rank.toFixed(1)+"%";
   if (row.long >= 90 || row.short >= 90) events.retail = row.long >= 90 ? "多占高" : "空占高";
   return events;
+}
+
+const signalRules = {
+  sp:["嚴格 SP","下跌日，外資 BP、SP 未平倉口數同增，且 SP 增量大於 BP。未再觸發不代表防守消失。"],
+  bp:["BP 高位","外資 BP 金額在近 45 筆的相對位階 ≥ 80%，至少 20 筆。高位不等於反轉。"],
+  sc:["SC 壓力","僅上漲日評分。近 45 個日差中，SC 與 BC 金額增幅之差在上漲日的位階 ≥ 75%，至少 20 個有效上漲日。"],
+  retail:["散戶多單轉降","本站觀察：前日多單占比位階 ≥ 90%，小台＋微台 ÷ 5 的多單等值口數轉降；續減算同段。非文章原始百分位。"],
+  futures:["期貨連續回補","外資期貨淨空連兩日向零收斂，第二日才起算；跨月結算重新累計。上漲日回補不等同逆勢承接。"],
+};
+
+function signalSeries(reports, asOf) {
+  const sessions = reports.filter(r=>r.date<=asOf).sort((a,b)=>a.date.localeCompare(b.date));
+  const series = Object.fromEntries(Object.keys(signalRules).map(k=>[k,[]]));
+  const pressures = [];
+  const finite = (...xs)=>xs.every(Number.isFinite);
+  const quantity = row => finite(row.smallLong,row.microLong) ? row.smallLong + row.microLong/5 : null;
+  const descending = sessions.slice().reverse();
+  let streak = 0;
+  for (const [i,entry] of sessions.entries()) {
+    const a = entry.timeline ?? {}, b = sessions[i-1]?.timeline ?? {};
+    const adjacent = finite(a.close,b.close,a.change) && Math.abs(a.close-b.close-a.change)<.011;
+    const roll = Boolean(a.settlement || b.settlement);
+    const rank = bpLevel(descending,sessions.length-1-i);
+    const validPut = adjacent && finite(a.sp,b.sp,a.bp,b.bp);
+    const sp = a.sp-b.sp, bp = a.bp-b.bp;
+    const pressure = adjacent && a.change>0 && finite(a.sc,b.sc,a.scValue,b.scValue,a.bcValue,b.bcValue)
+      && b.sc && b.scValue && b.bcValue ? percentChange(a.scValue,b.scValue)-percentChange(a.bcValue,b.bcValue) : null;
+    pressures.push(pressure);
+    const scRank = midrankFromValues(pressures.slice(-45).filter(Number.isFinite),pressure);
+    const qty = quantity(a), priorQty = quantity(b);
+    const retailValid = adjacent && finite(qty,priorQty,b.long);
+    const reducing = adjacent && finite(a.futures,b.futures) && !roll && a.futures<=0 && a.futures>b.futures;
+    streak = reducing ? streak+1 : 0;
+
+    // A missing observation interrupts a run; don't count a left-censored run as a new onset.
+    function record(key,active,evidence,unavailable=false) {
+      const list = series[key], prev = list.at(-1);
+      const length = active ? (prev?.length ?? 0)+1 : 0;
+      const start = active && prev?.active === false;
+      const label = active == null ? "資料不足" : unavailable ? "不適用" :
+        active ? length>1 ? "連續 "+length+" 日" : start ? "本段首日" : "起點待確認" :
+        prev?.active ? "未延續" : "未成立";
+      list.push({date:entry.date, close:a.close, adjacent, roll, active, length, start, label, evidence});
+    }
+    record("sp",validPut ? a.change<0 && bp>0 && sp>bp : null,
+      validPut ? "BP "+formatSignedNumber(bp)+" 口 · SP "+formatSignedNumber(sp)+" 口" : "");
+    record("bp",rank===null ? null : rank>=80,rank===null ? "" : "金額位階 "+rank.toFixed(1)+"%");
+    const notUp = finite(a.change) && a.change<=0;
+    record("sc",notUp ? false : scRank===null ? null : scRank>=75,
+      notUp ? "非上漲日，不評分" : scRank===null ? "" : "嚴格壓力位階 "+scRank.toFixed(1)+"%",notUp);
+    record("retail",retailValid ? qty<priorQty && (b.long>=90 || !!series.retail.at(-1)?.active) : null,
+      retailValid ? "前日位階 "+b.long.toFixed(1)+"% · 多單 "+formatSignedNumber(qty-priorQty,1)+" 等值口" : "");
+    record("futures",!adjacent || !finite(a.futures,b.futures) ? null : streak>=2,
+      roll ? "跨結算重新計數" : adjacent && finite(a.futures,b.futures) ? "淨額 "+formatSignedNumber(a.futures-b.futures)+" 口 · 收斂 "+streak+" 日" : "");
+  }
+  return series;
+}
+
+function signalHistory(series) {
+  const starts = [];
+  series.forEach((row,i)=>{
+    if (!row.start) return;
+    const returns = [1,3,5].map(days=>{
+      const window = series.slice(i+1,i+days+1);
+      if (window.length!==days || !window.every(d=>d.adjacent) || !(row.close>0)) return null;
+      return (window.at(-1).close/row.close-1)*100;
+    });
+    let end = i;
+    while (series[end+1]?.active) end++;
+    const status = end===series.length-1 ? "追蹤中" : series[end+1].active == null ? "資料中斷" : "已結束";
+    starts.unshift({...row,returns,duration:end-i+1,status,endDate:series[end].date});
+  });
+  return starts;
+}
+
+let trackedSignal = null;
+function renderSignalLab(reports,date) {
+  const panel = document.querySelector("#signalLab");
+  if (!panel) return;
+  const series = signalSeries(reports,date);
+  const picks = panel.querySelector(".signal-picks");
+  const current = panel.querySelector(".signal-current");
+  const history = panel.querySelector(".signal-history");
+  panel.hidden = false;
+  panel.querySelector("time").textContent = "截至 "+date;
+  function choose(key) {
+    const rows = series[key], latest = rows.at(-1);
+    if (!latest) return;
+    const starts = signalHistory(rows);
+    for (const button of picks.children) button.setAttribute("aria-pressed",String(button.dataset.key===key));
+    const line = viewText("div","","life-line");
+    const caption = viewText("p","","life-caption");
+    function describe(row) {
+      caption.textContent = [row.date,row.label,row.evidence,row.roll?"跨結算":""].filter(Boolean).join(" ｜ ");
+    }
+    describe(latest);
+    for (const row of rows.slice(-12)) {
+      const mark = viewText("button",row.date.slice(5).replace("-","/"));
+      mark.type = "button";
+      mark.dataset.phase = row.active==null ? "missing" : row.start ? "start" : row.active ? "on" : "off";
+      mark.setAttribute("aria-label",row.date+" "+row.label);
+      mark.onpointerenter = mark.onfocus = mark.onclick = ()=>describe(row);
+      line.append(mark);
+    }
+    line.onpointerleave = ()=>describe(latest);
+    line.onfocusout = event=>{ if(!line.contains(event.relatedTarget)) describe(latest); };
+    const last = starts[0];
+    const summary = last ? "最近一段 "+last.date+(last.duration>1?" 至 "+last.endDate:"")+(last.roll?"（跨結算）":"")+" · "+last.duration+" 日 · "+last.status : "尚無可辨識的起點";
+    current.replaceChildren(viewText("p",signalRules[key][1]),line,caption,
+      viewText("small",summary+"。點選日期查看當日條件，亮線表示成立，圓點為起點。"));
+    history.querySelector("summary").textContent = "歷史驗證 ｜ "+signalRules[key][0]+" · "+starts.filter(s=>!s.roll).length+" 段可追蹤";
+    const body = history.querySelector("div");
+    body.replaceChildren(viewText("p","自 "+rows[0].date+" 起，連續成立只取首日，計算起點收盤至後 1、3、5 日的平均漲跌。起點或前一交易日為月結算則排除；未滿期或缺資料以「—」表示。"));
+    if (!starts.length) return body.append(viewText("p","尚無完整起點，不計算歷史表現。"));
+    const stats = viewText("div","","life-stats");
+    for (const [j,d] of [1,3,5].entries()) {
+      const sample = starts.filter(s=>!s.roll).map(s=>s.returns[j]).filter(Number.isFinite);
+      const n = sample.length, up = sample.filter(v=>v>0).length;
+      const tile = viewText("div","");
+      tile.append(viewText("span","後 "+d+" 日平均"),
+        viewText("strong",n ? formatSignedNumber(sample.reduce((a,b)=>a+b,0)/n,2)+"%" : "—"),
+        viewText("small",n ? "上漲 "+up+" / "+n+" 段" : "尚無樣本"));
+      stats.append(tile);
+    }
+    const records = document.createElement("table");
+    records.setAttribute("aria-label","逐段起點及加權指數漲跌幅");
+    const header = records.createTHead().insertRow();
+    for (const name of ["起點","後 1 日","後 3 日","後 5 日"]) header.append(viewText("th",name));
+    const tbody = records.createTBody();
+    for (const row of starts) {
+      const tr = tbody.insertRow();
+      const dateCell = tr.insertCell();
+      dateCell.append(viewText("span",row.date),viewText("small",row.duration+" 日 · "+row.status));
+      if (row.roll) {
+        const skip = tr.insertCell();
+        skip.colSpan = 3;
+        skip.textContent = "跨結算 · 不納入";
+      } else {
+        for (const value of row.returns) tr.insertCell().textContent = value==null ? "—" : formatSignedNumber(value,2)+"%";
+      }
+    }
+    const archive = viewText("div","","life-records");
+    archive.append(records);
+    body.append(stats,viewText("p","觀察期可能重疊，少量樣本易受單日影響。上漲比例不是策略勝率，也不表示因果。"),archive);
+  }
+  picks.replaceChildren();
+  for (const [key,[name]] of Object.entries(signalRules)) {
+    const row = series[key].at(-1);
+    const button = viewText("button",name);
+    button.type = "button";
+    button.dataset.key = key;
+    button.append(viewText("span",row?.label ?? "資料不足",row?.active ? "life-active" : ""));
+    button.onclick = ()=>{trackedSignal=key;choose(key);};
+    picks.append(button);
+  }
+  choose(trackedSignal ?? Object.keys(series).find(k=>series[k].at(-1)?.active) ?? "sp");
 }
 
 function renderHistory(index) {
@@ -3415,6 +3723,8 @@ async function loadReport(date, updateQuery = true, { revision = ++state.loadRev
   renderOptionContourPanel(optionContour);
   renderSections(els.dashboardSections, dashboardSections);
   renderSections(els.detailSections, report.detail.sections);
+  renderOptionMatrices(report, historyReports);
+  renderSignalLab(index.reports, date);
   renderStatus(state.index, state.currentDate);
   state.historyMonth = dateMonth(date);
   renderHistory(state.index);
@@ -3596,7 +3906,10 @@ els.retryReportButton.addEventListener("click", () => {
 });
 
 document.querySelectorAll(".reader-launch").forEach(button => {
-  button.onclick = () => openReader(button);
+  button.onclick = () => {
+    readingOrigin = state.currentDate;
+    openReader(button);
+  };
 });
 document.querySelector("#readerClose").onclick = closeReader;
 reader.oncancel = event => {
@@ -3653,7 +3966,7 @@ function showPriceDate(date, latestQuote = null) {
 
 function refineFigures() {
   document.querySelectorAll("#heroClose,.card-value,.market-pulse-cell > strong").forEach(el=>{
-    const parts=el.textContent.split(/(\.\d+|%|仟元|口)/g);
+    const parts=el.textContent.split(/(\.\d+|%|仟元|(?<=\d)\s*(?:口|點|億元|張))/g);
     if(parts.length===1) return;
     el.replaceChildren(...parts.map((text,i)=>{
       if(i%2===0) return text;
@@ -3673,6 +3986,7 @@ function setupStudy() {
   const emphasis = $("#emphasis"), filter = emphasis.querySelector("input");
   let dates = [], report, trend, track, locked, hovered, timer, version = 0, pinned = false;
   let cells = [], expanded = false;
+  let comparedDate = null;
   const enabled = () => link.getAttribute("aria-pressed") === "true";
 
   function expand(value) {
@@ -3730,6 +4044,8 @@ function setupStudy() {
   async function compare() {
     const ticket = ++version;
     const mode = baseline.value;
+    comparedDate = null;
+    updateContext();
     past.hidden = mode !== "custom";
     emphasis.hidden = true;
     note.textContent = "";
@@ -3756,6 +4072,8 @@ function setupStudy() {
       const warning = settlement ? "含結算日，部位差可能含到期或換月。" : uncertain ? "部分日期未載入，無法排除換月影響。" : "";
       note.textContent = report.date + " − " + date + " ｜ " + warning + "聚焦門檻：相對基準變動達 10%（零轉非零亦標示），百分比及位階差達 5 個百分點。";
       emphasis.hidden = false;
+      comparedDate = date;
+      updateContext();
       for(const cell of cells) {
         const card = cell.studyCard;
         const key = card ? card.section+"|"+card.label : cell.dataset.pulse;
@@ -3790,15 +4108,34 @@ function setupStudy() {
       "BP "+fmt("外資BP金額")+" 仟元", "SP "+fmt("外資SP口數")+" 口"+change,
       "散戶多 "+fmt("小台+微台等值多單","#,##0.0")+" 等值口", bias.label].join(" ｜ ");
   }
+  function updateContext(date = hovered ?? locked) {
+    lens.hidden = !enabled() && !comparedDate;
+    $("#stopLens").hidden = !enabled();
+    $("#clearStudy").hidden = !comparedDate;
+    if(lens.hidden) return;
+    const parts = ["報表 " + report.date];
+    if(enabled()) parts.push(date ? (date===locked?"鎖定 ":"預覽 ")+date : "聯動中");
+    if(comparedDate) parts.push("基準 " + comparedDate);
+    const heading = lens.querySelector("strong");
+    const key = parts.join("|");
+    if (heading.dataset.context !== key) {
+      heading.dataset.context = key;
+      heading.replaceChildren(...parts.map(text => {
+        const item = document.createElement("span");
+        item.textContent = text;
+        return item;
+      }));
+    }
+    if(!enabled()) lens.querySelector("div").textContent = "";
+  }
   function displayCursor(date) {
     clearTimeout(timer);
-    lens.hidden = !enabled();
+    updateContext(date);
     trend?.studyAt(date);
     track?.studyAt(date);
     state.dailyChart?.studyAt(date);
     if(!enabled()) return;
     const info = lens.querySelector("div");
-    lens.querySelector("strong").textContent = date ? (date===locked?"鎖定 ":"預覽 ")+date+" · 報表 "+report.date : "交易日聯動";
     if(!date) {info.textContent="移入 K 線、五日節點或散戶柱查看同日資料，點選鎖定，Esc 退出。";return;}
     if(!state.index.reports.some(entry=>entry.date===date)) {info.textContent="僅有行情，沒有對應籌碼快照";return;}
     const cached = state.reportCache.get(date);
@@ -3832,6 +4169,11 @@ function setupStudy() {
   }
   link.onclick=()=>toggle(!enabled());
   $("#stopLens").onclick=()=>toggle(false);
+  $("#clearStudy").onclick=()=>{
+    baseline.value="";
+    filter.checked=false;
+    compare();
+  };
   document.addEventListener("keydown",event=>{
     if(event.key!=="Escape" || reader.open) return;
     if(enabled()) toggle(false);
@@ -3844,7 +4186,7 @@ function setupStudy() {
     if(type==="click") lock(node.dataset.studyDate);
     else preview(node.dataset.studyDate);
   });
-  return { preview, lock, get enabled(){return enabled();}, reset(source, panel) {
+  return { preview, lock, collapseFocus(){pinned=false;expand(false);}, get enabled(){return enabled();}, reset(source, panel) {
     refineFigures();
     report=source;
     trend=panel;
@@ -3884,8 +4226,12 @@ byId("eventFilter").onchange = () => {
 };
 els.historyLatestButton.addEventListener("click",()=>{byId("eventFilter").value="";});
 
-let readingBusy = false;
+let readingBusy = false, readingOrigin;
 function syncReadingDate() {
+  const origin = byId("readerOrigin");
+  origin.hidden = !readingOrigin || readingOrigin === state.currentDate;
+  origin.disabled = readingBusy;
+  origin.textContent = "回到 " + (readingOrigin ?? "");
   const dates = state.index.reports;
   const i = dates.findIndex(r=>r.date===state.currentDate);
   for(const [id,offset] of [["readOlder",1],["readNewer",-1]]) {
@@ -3902,7 +4248,7 @@ function syncReadingDate() {
 async function readAdjacent(offset) {
   if(readingBusy || !reader.open) return;
   const index = state.index.reports.findIndex(r=>r.date===state.currentDate);
-  const date = state.index.reports[index+offset]?.date;
+  const date = offset === 0 ? readingOrigin : state.index.reports[index+offset]?.date;
   if(!date) return;
   readingBusy=true;
   syncReadingDate();
@@ -3916,6 +4262,7 @@ async function readAdjacent(offset) {
   }
 }
 byId("readOlder").onclick=()=>readAdjacent(1);
+byId("readerOrigin").onclick=()=>readAdjacent(0);
 byId("readNewer").onclick=()=>readAdjacent(-1);
 reader.addEventListener("keydown", event=>{
   if(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -3970,6 +4317,8 @@ function setupProofGuide() {
     cursor=index;
     const {node,label}=steps[index];
     selectTab(node.closest("#detailView")?"detail":"dashboard");
+    if (node.closest(".has-matrix")) setOptionLayout("cards");
+    node.closest(".section-block")?.querySelector('.fold-cards[aria-expanded="false"]')?.click();
     node.classList.add("proof-current");
     const rows=state.index.reports;
     const i=rows.findIndex(r=>r.date===state.currentDate);
@@ -4040,6 +4389,63 @@ import("./taiex.js?v=12").then(({ createChart }) => {
   });
   if (state.index && state.currentDate) state.dailyChart.sync(state.index, state.currentDate);
 }).catch(error => console.warn("日線未載入", error));
+
+const statusToggle = byId("toggleStatus");
+statusToggle.onclick = () => {
+  const open = statusToggle.getAttribute("aria-expanded") !== "true";
+  statusToggle.setAttribute("aria-expanded", String(open));
+  statusToggle.textContent = (open ? "收合" : "展開") + "發布資訊與下載";
+};
+
+function setupQuickNav() {
+  const nav = byId("quickNav");
+  const mobile = matchMedia("(max-width: 1024px)");
+  const buttons = [...nav.querySelectorAll("button")];
+  const targets = buttons.map(button => byId(button.dataset.jump));
+  function update() {
+    nav.hidden = !mobile.matches || !state.currentDate;
+    if (nav.hidden) return;
+    const line = Math.min(180, innerHeight * .3);
+    const history = !els.sidebar.classList.contains("is-history-collapsed")
+      && els.sidebar.getBoundingClientRect().bottom > line;
+    let current = history ? "sidebar" : "heroTitle";
+    if (!history) {
+      for (const section of targets.slice(1,4)) {
+        if (section.offsetHeight && section.getBoundingClientRect().top <= line) current = section.id;
+      }
+      if (byId("detailView").getBoundingClientRect().top <= line && byId("detailView").offsetHeight) current = "dashboardSections";
+    }
+    buttons.forEach((button,i) => {
+      button.disabled = targets[i].hidden;
+      if (current === button.dataset.jump) button.setAttribute("aria-current","location");
+      else button.removeAttribute("aria-current");
+    });
+  }
+  nav.onclick = event => {
+    const id = event.target.dataset.jump;
+    if (!id) return;
+    hideCardTooltip();
+    setHistoryCollapsed(id !== "sidebar");
+    if (id !== "sidebar") document.querySelector('[data-tab="dashboard"]').click();
+    const pin = byId("pinFocus");
+    if (pin.getAttribute("aria-expanded") === "true") state.study.collapseFocus();
+    const target = id === "heroTitle" ? document.querySelector(".hero") : byId(id);
+    const longJump = Math.abs(target.getBoundingClientRect().top) > innerHeight * 1.5;
+    target.scrollIntoView({block:"start",behavior:longJump ? "instant" : scrollBehavior()});
+    update();
+  };
+  window.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("resize",update);
+  const observer = new ResizeObserver(update);
+  for (const node of [...targets,byId("detailView")]) observer.observe(node);
+  new ResizeObserver(([entry])=>{
+    document.documentElement.style.setProperty("--lens-height",entry.target.offsetHeight+"px");
+  }).observe(byId("dateLens"));
+}
+setupQuickNav();
+for (const button of document.querySelectorAll(".option-display button")) {
+  button.onclick = () => setOptionLayout(button.dataset.layout);
+}
 
 loadIndex().catch((error) => {
   els.heroTitle.textContent = "資料載入失敗";

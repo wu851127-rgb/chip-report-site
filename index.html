@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>台股盤後籌碼儀表板</title>
-    <link rel="stylesheet" href="./styles.css?v=study-3" />
+    <link rel="stylesheet" href="./styles.css?v=flow-6" />
     <link rel="stylesheet" href="./taiex.css?v=8" />
   </head>
   <body>
@@ -57,13 +57,15 @@
             <button type="button" class="reader-launch" aria-haspopup="dialog" disabled>研究閱讀模式</button>
             <details class="hero-method">
               <summary>資料來源與算法</summary>
-              <div class="color-guide"><span>紅｜上漲、偏多或正變動</span><span>綠｜下跌、偏空或負變動</span><span>琥珀｜壓力與提醒</span><span>藍｜操作與定位</span><span>灰｜中性或待確認</span></div>
+              <div class="color-guide"><span>紅｜上漲、增加或偏多</span><span>綠｜下跌、減少或偏空</span><span>琥珀｜壓力與提醒</span><span>藍｜操作與定位</span><span>灰｜中性或待確認</span><span>紫｜極端位階</span></div>
               <p>增減不代表多空方向。散戶圖以藍、橘區分多空持倉，均線顏色只區分週期。</p>
               <p id="heroSubtitle" class="hero-subtitle"></p>
               <p>漲跌幅以加權指數前收為基準。方向綜合期貨、選擇權與散戶籌碼判讀，詳見 Desk View。僅供研究參考。</p>
             </details>
           </div>
           <div class="hero-side">
+            <button id="toggleStatus" aria-expanded="false" aria-controls="publishInfo">展開發布資訊與下載</button>
+            <div id="publishInfo">
             <div class="status-panel">
               <div class="status-row">
                 <span class="status-label">最新行情</span>
@@ -84,6 +86,7 @@
               </div>
             </div>
             <a id="downloadLink" class="download-link" target="_blank" rel="noreferrer">載入報表中</a>
+            </div>
           </div>
         </section>
 
@@ -119,6 +122,7 @@
           <section hidden></section>
         </aside>
         <aside id="dateLens" hidden aria-label="交易日研究游標">
+          <button id="clearStudy">重設比較</button>
           <button id="stopLens" aria-label="退出交易日聯動">退出聯動</button>
           <strong></strong><div></div>
         </aside>
@@ -140,6 +144,7 @@
             <div id="strategyContext" class="strategy-context"></div>
             <div id="strategyDecision" class="strategy-decision"></div>
             <section id="strategyDailyChange" class="desk-daily-change" aria-label="相較前一交易日的變化"></section>
+            <section id="priorReview" aria-label="昨日觀點驗證"></section>
             <details id="strategyDetails" class="strategy-details">
               <summary>
                 <span>完整判讀與證據</span>
@@ -151,6 +156,15 @@
               </div>
             </details>
           </article>
+          <section id="signalLab" aria-labelledby="signalHeading" hidden>
+            <header><h3 id="signalHeading">訊號生命週期</h3><time></time></header>
+            <div class="signal-picks" role="group" aria-label="選取追蹤訊號"></div>
+            <div class="signal-current" aria-live="polite"></div>
+            <details class="signal-history">
+              <summary>歷史驗證</summary>
+              <div></div>
+            </details>
+          </section>
           <aside id="scPressurePanel" class="sc-pressure-panel" hidden></aside>
           <aside id="optionContourPanel" class="option-contour-panel" hidden></aside>
           <div id="dashboardSections" class="sections"></div>
@@ -161,6 +175,14 @@
         </section>
 
         <section id="detailView" class="view">
+          <div class="option-display">
+            <strong>選擇權未平倉</strong>
+            <div role="group" aria-label="選擇權顯示方式">
+              <button type="button" aria-pressed="true" data-layout="cards">卡片</button>
+              <button type="button" aria-pressed="false" data-layout="matrix">矩陣</button>
+            </div>
+          </div>
+          <p id="matrixNote" hidden></p>
           <div id="detailSections" class="sections"></div>
         </section>
       </main>
@@ -204,6 +226,13 @@
       <p class="trend-tooltip-reading"></p>
     </aside>
 
+    <nav id="quickNav" aria-label="快速定位" hidden>
+      <button data-jump="heroTitle">總覽</button>
+      <button data-jump="taiex">K 線</button>
+      <button data-jump="strategyPanel">判讀</button>
+      <button data-jump="dashboardSections">籌碼</button>
+      <button data-jump="sidebar">歷史</button>
+    </nav>
     <button id="returnToDesk" type="button" hidden>↑ 返回判讀位置</button>
     <dialog id="researchReader" aria-labelledby="readerTitle">
       <header class="reader-tools">
@@ -211,6 +240,7 @@
         <span id="readerDate"></span>
         <button id="readNewer" aria-label="後一交易日" title="後一交易日（右方向鍵）">›</button>
         <small id="readerStatus" role="status"></small>
+        <button id="readerOrigin" hidden>回起始日</button>
         <button type="button" id="readerSize" aria-pressed="false">大字</button>
         <button type="button" id="readerClose" autofocus>退出閱讀</button>
         <progress aria-label="閱讀進度" max="100" value="0"></progress>
@@ -221,6 +251,6 @@
         <div id="readerQuote"></div>
       </div>
     </dialog>
-    <script type="module" src="./app.js?v=study-3"></script>
+    <script type="module" src="./app.js?v=flow-6"></script>
   </body>
 </html>
