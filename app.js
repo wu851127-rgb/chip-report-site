@@ -3625,6 +3625,7 @@ async function fetchReport(date, cache = state.reportCache) {
 }
 
 async function loadResearchFramework() {
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) return null;
   try {
     // This file exists only in the local workspace. Public Pages deliberately
     // receives no source articles, notes, or full research framework.
